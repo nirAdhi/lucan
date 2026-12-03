@@ -2,11 +2,14 @@
 
 import Script from "next/script";
 import { useEffect, useState } from "react";
-import { GA4_ID, analyticsEnabled } from "@/lib/analytics";
 import { captureAttribution } from "@/lib/attribution";
 
 /**
- * GA4 loading, cookie consent and attribution capture (PRD s38, s40, s72).
+ * GA4 / Google Ads loading, cookie consent and attribution capture (PRD s38, s40, s72).
+ *
+ * The IDs arrive as props from a server component that read /admin/settings, so this
+ * component has no idea whether tracking is configured until it renders - which is the
+ * point: the practice turns it on from the admin, not from a deploy.
  *
  * Consent first: gtag.js is not loaded at all until the visitor accepts. Declining stores
  * the decision so the banner does not reappear, and no analytics cookie is ever set.
@@ -29,7 +32,17 @@ function readConsent(): Consent {
   }
 }
 
-export function Analytics() {
+export function Analytics({
+  ga4Id,
+  adsId,
+  adsSendTo,
+}: {
+  ga4Id: string;
+  /** AW-xxx. Configured alongside GA4 so Ads sees the same conversions. */
+  adsId: string;
+  /** "AW-xxx/label" for the Lead conversion action, or "" when not set up yet. */
+  adsSendTo: string;
+}) {
   const [consent, setConsent] = useState<Consent>("unset");
   const [ready, setReady] = useState(false);
 
@@ -38,6 +51,20 @@ export function Analytics() {
     setReady(true);
     captureAttribution();
   }, []);
+
+  // The moment consent exists, define gtag as a queue so anything tracked while gtag.js is
+  // still downloading is replayed by it, not dropped. gtag.js adopts the same dataLayer.
+  useEffect(() => {
+    if (consent !== "granted" || !ga4Id) return;
+    window.dataLayer = window.dataLayer ?? [];
+    if (typeof window.gtag !== "function") {
+      window.gtag = function gtag() {
+        // eslint-disable-next-line prefer-rest-params -- gtag.js expects the Arguments object
+        window.dataLayer!.push(arguments);
+      };
+    }
+    window.__ldicAdsSendTo = adsSendTo;
+  }, [consent, ga4Id, adsSendTo]);
 
   function decide(next: Exclude<Consent, "unset">) {
     try {
@@ -48,15 +75,15 @@ export function Analytics() {
     setConsent(next);
   }
 
-  // Nothing to ask and nothing to load when GA4 is not configured for this environment.
-  if (!analyticsEnabled) return null;
+  // Nothing to ask and nothing to load until a GA4 ID has been entered in /admin/settings.
+  if (!ga4Id) return null;
 
   return (
     <>
       {consent === "granted" ? (
         <>
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}
             strategy="afterInteractive"
           />
           <Script id="ga4-init" strategy="afterInteractive">
@@ -64,7 +91,8 @@ export function Analytics() {
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
-gtag('config', '${GA4_ID}', { anonymize_ip: true });`}
+gtag('config', '${ga4Id}', { anonymize_ip: true });
+${adsId ? `gtag('config', '${adsId}');` : ""}`}
           </Script>
         </>
       ) : null}

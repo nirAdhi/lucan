@@ -26,7 +26,7 @@ export const homepageFaqs: Faq[] = [
   {
     question: "What are the opening hours?",
     answer:
-      "Monday to Friday, 9am to 5pm, with some Saturdays by appointment only.",
+      "Monday to Friday, 9am to 5:30pm, with some Saturdays by appointment only.",
   },
   {
     question: "How much is a check-up?",
@@ -72,7 +72,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: "Do you see patients on Saturdays?",
-        answer: "Some Saturdays, by appointment only. Regular hours are Monday to Friday, 9am to 5pm.",
+        answer: "Some Saturdays, by appointment only. Regular hours are Monday to Friday, 9am to 5:30pm.",
       },
     ],
   },
@@ -94,6 +94,11 @@ export const faqGroups: FaqGroup[] = [
         question: "Will I know the cost before treatment starts?",
         answer:
           "Yes. Treatment plans are provided in writing, with costs, before treatment begins.",
+      },
+      {
+        question: "Can I spread the cost of treatment?",
+        answer:
+          "Yes, flexible payment plans are available. Treatment that runs over several visits can be paid in instalments as it progresses - implant treatment can often be paid in 2 to 3 instalments, and orthodontic treatment lasting 12 months can be divided into 12 monthly payments collected at each appointment. Mastercard Instalments and short-term dental loans from An Post are other options. Ask reception which would suit your treatment plan.",
       },
       {
         question: "Do you charge for X-rays separately?",
@@ -141,6 +146,69 @@ export const faqGroups: FaqGroup[] = [
         question: "Can I get a referral letter or hospital report?",
         answer:
           "Yes. A referral letter with consultation or X-ray is €100, as is a hospital report.",
+      },
+    ],
+  },
+  {
+    // The practice's own FAQ topics from ldic.ie/faq (read 2026-12-03), reworded as
+    // questions. Every point in each answer is one the practice makes there.
+    slug: "dental-advice",
+    title: "Dental advice",
+    faqs: [
+      {
+        question: "How often should I visit the dentist?",
+        answer:
+          "For most people, one check-up a year is enough. Some need to be seen every six months, or even every three, especially after significant dental work or where there are gum health issues. At a check-up the dentist looks for tooth decay, gum disease and other oral health concerns, and finding a problem early means simpler, less costly treatment.",
+      },
+      {
+        question: "My gums bleed when I brush. Should I be worried?",
+        answer:
+          "Bleeding when you brush or floss can be an early sign of gum disease, even if nothing hurts. Left untreated it can lead to gum recession and tooth loss, and can affect your overall health. If you notice swelling, redness or bleeding, book an appointment promptly.",
+      },
+      {
+        question: "How do I know if I grind my teeth?",
+        answer:
+          "Many people do not realise they grind their teeth, and the dentist is often the first to notice. Signs include wear patterns on the teeth, bite marks on the cheeks or tongue, tender facial muscles, clicking or discomfort in the jaw joint, and broken or worn fillings. Relaxation techniques and warm compresses can help, and for ongoing grinding the practice can make a custom nightguard to protect your teeth while you sleep.",
+      },
+      {
+        question: "Do I need a custom mouthguard for sport?",
+        answer:
+          "A custom sportsguard is essential for anyone who plays contact sports. It protects the teeth, cheeks and lips from injury and may even reduce the risk of concussion. Because it is made to fit your own mouth it is comfortable and lets you breathe and speak easily, which makes it much better than an off-the-shelf guard.",
+      },
+      {
+        question: "What are my options for replacing a missing tooth?",
+        answer:
+          "A gap can let neighbouring teeth shift, change your bite, affect speech and lead to bone loss. There are three main options. Dentures are affordable but can cause gum or bone recession over time. Bridges are a fixed, budget-friendly option but need excellent oral hygiene. Implants are the most natural and long-lasting solution, and they preserve bone health.",
+      },
+      {
+        question: "Do wisdom teeth always need to be removed?",
+        answer:
+          "No. Removal may be recommended if a wisdom tooth is decayed or hard to clean, causes repeated infections, or is poorly positioned and unlikely to come through properly. The practice assesses each case and helps you decide on the best approach.",
+      },
+      {
+        question: "What oral surgery do you carry out?",
+        answer:
+          "The practice provides a wide range of oral surgery, including wisdom teeth removal, complex extractions, bone grafting, implant placement, and soft tissue treatments and biopsies.",
+      },
+      {
+        question: "Should I choose composite bonding or porcelain veneers?",
+        answer:
+          "Composite bonding is quick, affordable and minimally invasive, and suits small chips, gaps or imperfections. It needs maintenance and replacing every 7 to 10 years. Porcelain veneers and crowns are long-lasting, natural-looking and ideal for major cosmetic changes, but cost more. The right choice depends on your needs, your budget and how much maintenance you are willing to commit to.",
+      },
+      {
+        question: "How white can veneers be?",
+        answer:
+          "The practice can provide ultra-white porcelain veneers in shades such as BL1, the brightest available. A dazzling white can look stunning, but the dentist will work with you to choose a shade that suits your features and looks naturally beautiful.",
+      },
+      {
+        question: "Is shop-bought whitening as good as professional whitening?",
+        answer:
+          "Over-the-counter whitening in Ireland is limited by law to very low peroxide levels, so many products rely on abrasive agents instead, which can damage enamel and cause sensitivity. Professional whitening at the practice uses stronger, more effective ingredients under a dentist's supervision, with rehydrating formulas for healthy teeth.",
+      },
+      {
+        question: "Is it worth going abroad for dental treatment?",
+        answer:
+          "Treatment overseas can look cheaper, but the risks include rushed treatment, complications, and expensive corrective work once you are home. Treatment at the practice comes with local follow-up and warranties, and flexible payment options to make care affordable without leaving the country.",
       },
     ],
   },

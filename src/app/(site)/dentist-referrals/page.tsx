@@ -117,7 +117,7 @@ export default async function ReferralsPage() {
                       {site.email}
                     </a>
                   </EmailOff>{" "}
-                  or phone {site.phone} with the patient's details, the reason for referral and
+                  or phone <a href={cta.call.href}>{site.phone}</a> with the patient's details, the reason for referral and
                   any imaging you already hold.
                 </li>
                 <li>
@@ -160,7 +160,8 @@ export default async function ReferralsPage() {
                           {member.name}
                         </Link>
                         <p className="text-sm text-ink-500">
-                          {member.role} &middot; {member.qualifications}
+                          {member.role}
+                          {member.qualifications ? <> &middot; {member.qualifications}</> : null}
                         </p>
                       </li>
                     ))}

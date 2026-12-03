@@ -10,6 +10,8 @@
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { withDbFallback } from "@/lib/dbFallback";
+import { pricingDefaults } from "@/content/pricingDefaults";
 
 export type PriceItem = {
   /** Stable key used by treatment pages to quote a price. */
@@ -28,11 +30,12 @@ export type PriceGroup = {
 
 /**
  * Date the list was last confirmed against the practice (PRD s44 "Last Updated").
- * TODO(verify): not yet derived from the data itself - update by hand when the practice
- * confirms the list, same as before Phase 2. A future pass could take max(updatedAt)
- * across price_items instead.
+ * Last checked 2026-11-29 against https://ldic.ie/prices/ - all 85 rows in 11 groups in
+ * prisma/seed.ts matched the live list exactly, so no price changed, only this date.
+ * Not derived from the data itself - update by hand when the list is re-confirmed. A
+ * future pass could take max(updatedAt) across price_items instead.
  */
-export const pricingLastUpdated = "2026-08-25";
+export const pricingLastUpdated = "2026-11-29";
 
 export const pricingDisclaimer =
   "Prices are a guide. A written treatment plan with a final cost is provided after an examination, because the treatment needed varies from patient to patient. PRSI entitlements are subject to eligibility.";
@@ -61,9 +64,12 @@ const loadPriceGroups = unstable_cache(
   { tags: ["pricing"] },
 );
 
-/** The full price list, grouped for display (PRD s44). */
+/**
+ * The full price list, grouped for display (PRD s44). If the database cannot be reached
+ * the committed list (content/pricingDefaults.ts) is shown instead of an error page.
+ */
 export async function getPriceGroups(): Promise<PriceGroup[]> {
-  return loadPriceGroups();
+  return withDbFallback("Prices", loadPriceGroups, () => pricingDefaults);
 }
 
 /**

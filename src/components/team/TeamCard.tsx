@@ -86,7 +86,7 @@ export function TeamCard({ member }: { member: TeamMember }) {
               event.preventDefault();
               openDialog();
             }}
-            className="shrink-0 rounded-full border border-ink-200 px-4 py-1.5 text-sm font-semibold text-ink-700 transition-colors group-hover:border-brand-300 group-hover:bg-brand-50 group-hover:text-brand-800"
+            className="shrink-0 rounded-full bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors group-hover:bg-brand-800"
           >
             <span className="absolute inset-0" aria-hidden="true" />
             Read bio
@@ -96,7 +96,9 @@ export function TeamCard({ member }: { member: TeamMember }) {
         </div>
       </div>
 
-      <Portrait member={member} className="mt-auto h-64 w-full object-cover object-top" />
+      {/* 4:5, the shape the portraits are saved in, so the whole photo shows - a fixed
+          height cropped everyone down to a face. */}
+      <Portrait member={member} className="mt-auto aspect-[4/5] w-full object-cover object-top" />
 
       <dialog
         ref={dialogRef}

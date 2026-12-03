@@ -36,7 +36,7 @@ export const bookingReasons: BookingReason[] = [
 export const timePreferences = [
   "Any time",
   "Morning (9am - 12pm)",
-  "Afternoon (12pm - 5pm)",
+  "Afternoon (12pm - 5:30pm)",
   "First available",
 ] as const;
 

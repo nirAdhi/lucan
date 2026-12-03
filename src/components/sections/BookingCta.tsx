@@ -35,7 +35,7 @@ export function BookingCta({
             <h2 className="text-2xl text-white sm:text-3xl">{title}</h2>
             <p className="mt-4 text-lg leading-relaxed text-brand-100">{body}</p>
             <p className="mt-4 text-sm text-brand-200">
-              {site.address.street}, {site.address.locality} &middot; Mon&ndash;Fri 9am&ndash;5pm
+              {site.address.street}, {site.address.locality} &middot; Mon&ndash;Fri 9am&ndash;5:30pm
               &middot; {site.hoursNote}
             </p>
           </div>

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { accentFont, displayFont } from "@/lib/fonts";
+import { accentFont, bodyFont, displayFont } from "@/lib/fonts";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/seo";
 
@@ -29,12 +29,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#276862",
+  themeColor: "#0f6b60",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IE" className={`${accentFont.variable} ${displayFont.variable}`}>
+    <html lang="en-IE" className={`${accentFont.variable} ${displayFont.variable} ${bodyFont.variable}`}>
       <body className="flex min-h-dvh flex-col bg-sand-50">{children}</body>
     </html>
   );

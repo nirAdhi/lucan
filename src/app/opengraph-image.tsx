@@ -27,7 +27,7 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(160deg, #faf8f5 0%, #dff1ef 100%)",
+          background: "linear-gradient(160deg, #faf8f5 0%, #d9f1ed 100%)",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -36,13 +36,13 @@ export default async function Image() {
           style={{
             marginTop: 36,
             fontSize: 30,
-            color: "#123a37",
+            color: "#1b3f3b",
             fontWeight: 600,
           }}
         >
           {site.tagline}
         </div>
-        <div style={{ marginTop: 14, fontSize: 24, color: "#347f76" }}>
+        <div style={{ marginTop: 14, fontSize: 24, color: "#087a6c" }}>
           {`${site.address.locality}, ${site.address.region} · ${site.phone}`}
         </div>
       </div>

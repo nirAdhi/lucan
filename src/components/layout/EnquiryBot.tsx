@@ -28,21 +28,27 @@ type StepId = "root" | "question" | "emergency";
 const bookHref = (reason: string) => `${cta.book.href}?reason=${encodeURIComponent(reason)}`;
 
 /**
- * Auto-open timings. Long on purpose: popping open the moment someone lands is what makes
- * these widgets feel like spam, and Google treats an overlay that covers content on
- * arrival as an intrusive interstitial. Waiting until the visitor has settled means it
- * reads as an offer of help rather than an interruption.
+ * What appears by itself, and when. The full menu never opens unasked: it used to, after
+ * 15 seconds, and covered the hero on desktop and most of the screen on a phone. Instead
+ * a small greeting pops up beside the photo - one line, easy to ignore, one tap to open
+ * the menu or to dismiss. Google also treats an overlay that covers content on arrival as
+ * an intrusive interstitial; a one-line bubble in a corner is not that.
  */
-const BADGE_AFTER_MS = 4000;
-const AUTO_OPEN_AFTER_MS = 15000;
+const BADGE_AFTER_MS = 3000;
+const GREETING_AFTER_MS = 6000;
+
+/** The face on the launcher and in the menu header - supplied by the practice. */
+const PHOTO = "/brand/talk-to-us.jpg";
 /** Session-scoped, so a dismissal lasts the visit but doesn't follow them forever. */
 const DISMISSED_KEY = "ldic:enquiry-dismissed";
 
-export function EnquiryBot() {
+/** `whatsapp` comes from /admin/settings; blank simply leaves that option out of the menu. */
+export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<StepId>("root");
   const [greeting, setGreeting] = useState("Hello");
   const [badge, setBadge] = useState(false);
+  const [teaser, setTeaser] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   /** Set once the visitor has opened or dismissed it - stops any pending auto-open. */
   const engagedRef = useRef(false);
@@ -67,13 +73,11 @@ export function EnquiryBot() {
     }, BADGE_AFTER_MS);
 
     const openTimer = window.setTimeout(() => {
-      // Deliberately does NOT move focus. Yanking the caret out of whatever someone is
-      // reading (or typing) is hostile, and for keyboard users it loses their place.
-      if (!engagedRef.current) {
-        setOpen(true);
-        setBadge(false);
-      }
-    }, AUTO_OPEN_AFTER_MS);
+      // Shows the greeting only. It does not open the menu and does not move focus:
+      // yanking the caret out of whatever someone is reading is hostile, and for keyboard
+      // users it loses their place.
+      if (!engagedRef.current) setTeaser(true);
+    }, GREETING_AFTER_MS);
 
     return () => {
       window.clearTimeout(badgeTimer);
@@ -85,6 +89,7 @@ export function EnquiryBot() {
   function markEngaged(persistDismissal: boolean) {
     engagedRef.current = true;
     setBadge(false);
+    setTeaser(false);
     if (!persistDismissal) return;
     try {
       window.sessionStorage.setItem(DISMISSED_KEY, "1");
@@ -119,7 +124,7 @@ export function EnquiryBot() {
     };
   }, [open]);
 
-  const whatsappDigits = site.whatsapp.replace(/[^\d]/g, "");
+  const whatsappDigits = whatsapp.replace(/[^\d]/g, "");
 
   const steps: Record<StepId, { messages: string[]; options: Option[] }> = {
     root: {
@@ -137,7 +142,7 @@ export function EnquiryBot() {
     question: {
       messages: [
         "Happy to help.",
-        `Reception answers Mon-Fri 9am-5pm. ${site.hoursNote}`,
+        `Reception answers Mon-Fri 9am-5:30pm. ${site.hoursNote}`,
       ],
       options: [
         {
@@ -279,6 +284,38 @@ export function EnquiryBot() {
         </div>
       ) : null}
 
+      {teaser && !open ? (
+        <div className="enquiry-msg mb-3 flex w-[min(17rem,calc(100vw-1.5rem))] items-start gap-1 rounded-2xl rounded-bl-md border border-ink-100 bg-white p-1.5 shadow-[var(--shadow-lift)]">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(true);
+              setStep("root");
+              markEngaged(false);
+            }}
+            className="flex-1 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-brand-50"
+          >
+            <span className="block text-sm font-semibold text-ink-900">{greeting}! Can we help?</span>
+            <span className="mt-0.5 block text-[0.82rem] leading-snug text-ink-600">
+              Book a visit, ask about a treatment or get help with a dental emergency.
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => markEngaged(true)}
+            aria-label="Dismiss"
+            className="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700"
+          >
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      ) : null}
+
+      {/* Two controls in one pill: the icon toggles the menu, the number dials. The number
+          used to be a label inside the toggle, so tapping a phone number opened a menu. */}
+      <div className="relative flex w-fit items-center gap-3 rounded-full border border-ink-100 bg-white p-2 shadow-[var(--shadow-lift)] transition-transform hover:scale-[1.02] lg:pr-5">
       <button
         type="button"
         onClick={() => {
@@ -290,7 +327,8 @@ export function EnquiryBot() {
         }}
         aria-expanded={open}
         aria-controls="enquiry-panel"
-        className="relative flex items-center gap-3 rounded-full border border-ink-100 bg-white p-2 shadow-[var(--shadow-lift)] transition-transform hover:scale-[1.02] lg:pr-5"
+        aria-label={open ? "Close enquiry menu" : "Open enquiry menu"}
+        className="relative flex items-center rounded-full"
       >
         {badge ? (
           <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-urgent-600 text-[0.7rem] font-bold text-white shadow-sm">
@@ -298,54 +336,66 @@ export function EnquiryBot() {
           </span>
         ) : null}
 
-        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white lg:h-11 lg:w-11">
-          {open ? null : (
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 animate-ping rounded-full bg-brand-500 opacity-40 [animation-duration:2.5s]"
-            />
-          )}
-          <svg viewBox="0 0 20 20" fill="none" className="relative h-5 w-5" aria-hidden="true">
-            {open ? (
+        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white lg:h-12 lg:w-12">
+          {open ? (
+            <svg viewBox="0 0 20 20" fill="none" className="relative h-5 w-5" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            ) : (
-              <path
-                d="M3 4.5h14v9H8l-4 3v-3H3v-9Z"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
+            </svg>
+          ) : (
+            <>
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 animate-ping rounded-full bg-brand-500 opacity-40 [animation-duration:2.5s]"
               />
-            )}
-          </svg>
+              {/* eslint-disable-next-line @next/next/no-img-element -- 6KB, fixed 48px */}
+              <img
+                src={PHOTO}
+                alt=""
+                width={48}
+                height={48}
+                className="relative h-full w-full rounded-full object-cover object-top ring-2 ring-white"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"
+              />
+            </>
+          )}
         </span>
 
-        <span className="hidden text-left lg:block">
+      </button>
+
+        <a
+          href={cta.call.href}
+          onClick={() => track("phone_click", { cta_location: "enquiry-bot-launcher" })}
+          className="hidden text-left lg:block"
+        >
           <span className="block text-[0.7rem] font-bold uppercase tracking-[0.12em] text-brand-700">
             Talk to us
           </span>
-          <span className="block text-sm font-semibold text-ink-900">{site.phone}</span>
-        </span>
-        <span className="sr-only lg:hidden">{open ? "Close enquiry menu" : "Open enquiry menu"}</span>
-      </button>
+          <span className="block text-sm font-semibold text-ink-900 hover:underline">
+            {site.phone}
+          </span>
+        </a>
+      </div>
     </div>
   );
 }
 
-/** The practice mark, not a stock portrait - a stranger's face implying they are staff. */
+/**
+ * The photo the practice supplied for this widget. The menu header still says "Automated
+ * menu - not a live chat" beside it: a face makes the widget friendlier, but nobody should
+ * think they are typing to that person.
+ */
 function Avatar({ small = false }: { small?: boolean }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-white ${
-        small ? "h-7 w-7" : "h-9 w-9"
-      }`}
-    >
-      <svg viewBox="0 0 32 32" className={small ? "h-4 w-4" : "h-5 w-5"} fill="none">
-        <path
-          fill="var(--color-brand-700)"
-          d="M16 6.6c-3.1 0-4.3 1.3-6.4 1.3-2.1 0-2.3-.5-2.3 2.1 0 3 1.3 4.4 1.8 7.3.5 2.3.6 6.5 2.2 6.5 1.5 0 1.6-3.3 2.3-5.4.4-1.1.9-1.8 2.4-1.8s2 .7 2.4 1.8c.7 2.1.8 5.4 2.3 5.4 1.6 0 1.7-4.2 2.2-6.5.5-2.9 1.8-4.3 1.8-7.3 0-2.6-.2-2.1-2.3-2.1-2.1 0-3.3-1.3-6.4-1.3Z"
-        />
-      </svg>
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- 6KB, fixed size
+    <img
+      src={PHOTO}
+      alt=""
+      width={36}
+      height={36}
+      className={`shrink-0 rounded-full bg-white object-cover object-top ${small ? "h-7 w-7" : "h-9 w-9"}`}
+    />
   );
 }

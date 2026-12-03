@@ -21,7 +21,7 @@ const trail = crumbs({ name: "Contact", path: "/contact" });
 export const metadata: Metadata = buildMetadata({
   title: "Contact Us | Dentist in Lucan Village | LDIC",
   description:
-    "Contact Lucan Dental & Implantology Centre, Lucan Village, Co. Dublin. Phone (01) 628 1500, email info@ldic.ie, or request an appointment online. Open Mon-Fri 9am-5pm.",
+    "Contact Lucan Dental & Implantology Centre, Lucan Village, Co. Dublin. Phone (01) 628 1500, email info@ldic.ie, or request an appointment online. Open Mon-Fri 9am-5:30pm.",
   path: "/contact",
 });
 

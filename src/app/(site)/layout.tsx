@@ -7,7 +7,8 @@ import { SocialRail } from "@/components/layout/SocialRail";
 import { Analytics } from "@/components/analytics/Analytics";
 import { JsonLd } from "@/components/ui/Layout";
 import { practiceSchema, websiteSchema } from "@/lib/schema";
-import { getGoogleRating } from "@/lib/googleRating";
+import { forSchema, getGoogleRating } from "@/lib/googleRating";
+import { adsSendTo, getSettings } from "@/content/settings";
 
 // Team, pricing and case-study content now comes from Postgres (Phase 2 admin CMS), which
 // isn't reachable during `docker build` - so this whole segment renders per-request rather
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 /** Public-site chrome (everything /admin/* deliberately does not get). */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const rating = await getGoogleRating();
+  const [rating, settings] = await Promise.all([getGoogleRating(), getSettings()]);
 
   return (
     <>
@@ -38,11 +39,28 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
 
       <SiteFooter />
       <MobileCtaBar />
-      <SocialRail />
-      <EnquiryBot />
-      <Analytics />
+      <SocialRail
+        facebook={settings.facebookUrl}
+        instagram={settings.instagramUrl}
+        whatsapp={settings.whatsappNumber}
+      />
+      <EnquiryBot whatsapp={settings.whatsappNumber} />
+      <Analytics
+        ga4Id={settings.ga4MeasurementId}
+        adsId={settings.googleAdsConversionId}
+        adsSendTo={adsSendTo(settings)}
+      />
 
-      <JsonLd data={[practiceSchema(rating ?? undefined), websiteSchema()]} />
+      <JsonLd
+        data={[
+          practiceSchema(forSchema(rating), {
+            facebook: settings.facebookUrl,
+            instagram: settings.instagramUrl,
+            googlePlaceId: settings.googlePlaceId,
+          }),
+          websiteSchema(),
+        ]}
+      />
     </>
   );
 }

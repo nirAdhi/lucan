@@ -17,7 +17,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </Link>
           <nav className="flex flex-wrap items-center gap-5 text-sm font-medium text-ink-600">
             <Link href="/admin/dentists" className="hover:text-brand-700">
-              Dentists
+              Team
             </Link>
             <Link href="/admin/pricing" className="hover:text-brand-700">
               Pricing
@@ -27,6 +27,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </Link>
             <Link href="/admin/testimonials" className="hover:text-brand-700">
               Testimonials
+            </Link>
+            <Link href="/admin/settings" className="hover:text-brand-700">
+              Settings
             </Link>
             <Link href="/" className="hover:text-brand-700">
               View site

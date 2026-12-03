@@ -28,20 +28,40 @@ const { auth } = NextAuth(authConfig);
  * (content/site.ts); Google Maps is allowed as a frame source but is only ever loaded
  * after the visitor clicks "Show map" (components/sections/MapEmbed.tsx).
  */
+/**
+ * Where gtag.js sends Google Ads conversions. Per Google's own CSP guidance for conversion
+ * tracking, plus the Irish country domain - Google routes some beacons through the
+ * visitor's local TLD, and an Irish practice's visitors are in Ireland.
+ */
+const GOOGLE_ADS_HOSTS = [
+  "https://*.google.com",
+  "https://*.google.ie",
+  "https://*.doubleclick.net",
+  "https://*.googleadservices.com",
+  "https://*.googlesyndication.com",
+].join(" ");
+
 function buildCsp(nonce: string, isDev: boolean): string {
   return [
     "default-src 'self'",
     // 'unsafe-eval' only in dev: React Refresh needs it, production never should.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https: ${isDev ? "'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://res.cloudinary.com https://maps.gstatic.com https://*.googleapis.com",
+    // Google Ads conversion tracking reports through image and fetch beacons to google.com,
+    // the visitor's country Google domain (google.ie here) and doubleclick.net, and may
+    // open a doubleclick iframe. Found the hard way: with only the GA4 hosts allowed, GA4
+    // worked and every Ads conversion was silently blocked - the worst failure mode for
+    // the one number a paid campaign is judged on.
+    // googletagmanager.com is here as well as in connect-src: gtag.js loads a diagnostics
+    // pixel from it as an <img>, which otherwise logs a CSP error on every consented visit.
+    `img-src 'self' data: blob: https://res.cloudinary.com https://maps.gstatic.com https://*.googleapis.com https://*.googletagmanager.com ${GOOGLE_ADS_HOSTS}`,
     "media-src 'self' https://res.cloudinary.com",
     "font-src 'self' data:",
     // ws:/wss: in dev only, for the hot-reload socket. Chrome accepts a same-origin
     // websocket under 'self', but not if dev is proxied through a different origin - and a
     // silently dead HMR socket is a miserable thing to debug.
-    `connect-src 'self' https://res.cloudinary.com https://*.google-analytics.com https://*.googletagmanager.com${isDev ? " ws: wss:" : ""}`,
-    "frame-src https://www.google.com https://maps.google.com",
+    `connect-src 'self' https://res.cloudinary.com https://*.google-analytics.com https://*.googletagmanager.com ${GOOGLE_ADS_HOSTS}${isDev ? " ws: wss:" : ""}`,
+    "frame-src https://www.google.com https://maps.google.com https://td.doubleclick.net https://www.googletagmanager.com",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

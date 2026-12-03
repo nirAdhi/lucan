@@ -11,6 +11,7 @@
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { withDbFallback } from "@/lib/dbFallback";
 
 export type Testimonial = {
   id: string;
@@ -45,7 +46,8 @@ const loadTestimonials = unstable_cache(
 
 /** Consented, published testimonials only - see the module doc above. */
 export async function getTestimonials(): Promise<Testimonial[]> {
-  return loadTestimonials();
+  // No committed copy exists (these need patient consent), so an outage shows none.
+  return withDbFallback("Testimonials", loadTestimonials, () => []);
 }
 
 export async function getTestimonialsForTreatment(treatmentSlug: string): Promise<Testimonial[]> {

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { site } from "@/content/site";
 import { track } from "@/lib/analytics";
 
@@ -8,27 +7,40 @@ const mapsQuery = encodeURIComponent(site.maps.query);
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}`;
 
 /**
- * Click-to-load wrapper around the Google Maps embed - see PracticeMap in LocationBlock.
+ * The Google Maps embed, always visible - see PracticeMap in LocationBlock.
  *
- * Until the button is pressed no request leaves the page, so Google sets no cookies. The
- * placeholder carries the address and a directions link so the section still does its job
- * for anyone who never loads the map.
+ * This used to sit behind a "Show map" button so that Google set no cookies until the
+ * visitor asked. The practice wants the map on show without a click (2026-11-29), so it
+ * now loads by itself. `loading="lazy"` still keeps it off the network until the visitor
+ * scrolls near it, so it costs nothing on first paint. The trade-off is that Google's
+ * cookies are set without consent once it does load; MapPlaceholder below is the old
+ * click-to-load version, kept in case that needs to come back.
  */
 export function MapEmbed() {
-  const [loaded, setLoaded] = useState(false);
-
-  if (loaded) {
-    return (
+  return (
+    <div className="relative h-[20rem] w-full lg:h-full lg:min-h-[26rem]">
       <iframe
         title={`Map showing ${site.name} in ${site.address.locality}`}
         src={`https://www.google.com/maps?q=${mapsQuery}&output=embed`}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
-        className="h-[20rem] w-full border-0 lg:h-full lg:min-h-[26rem]"
+        className="absolute inset-0 h-full w-full border-0"
       />
-    );
-  }
+      <a
+        href={directionsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => track("location_view", { cta_location: "map-directions" })}
+        className="absolute bottom-3 left-3 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-lift)] transition-colors hover:bg-brand-800"
+      >
+        Get directions
+      </a>
+    </div>
+  );
+}
 
+/** The previous click-to-load version. Unused; see the note on MapEmbed. */
+export function MapPlaceholder({ onShow }: { onShow: () => void }) {
   return (
     <div className="flex h-[20rem] w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-brand-50 to-brand-100 p-6 text-center lg:h-full lg:min-h-[26rem]">
       <span
@@ -58,7 +70,7 @@ export function MapEmbed() {
         <button
           type="button"
           onClick={() => {
-            setLoaded(true);
+            onShow();
             track("location_view", { cta_location: "map-embed" });
           }}
           className="rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"

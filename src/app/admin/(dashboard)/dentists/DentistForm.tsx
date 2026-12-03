@@ -1,8 +1,10 @@
 import type { Dentist } from "@prisma/client";
+import { PhotoField } from "./PhotoField";
 
 const inputClass =
   "mt-1.5 w-full rounded-xl border border-ink-300 bg-white px-4 py-2.5 text-ink-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30";
 const labelClass = "block text-sm font-semibold text-ink-700";
+const hintClass = "mt-1.5 text-xs text-ink-400";
 
 export function DentistForm({
   dentist,
@@ -15,6 +17,16 @@ export function DentistForm({
 }) {
   return (
     <form action={action} className="space-y-6">
+      <PhotoField
+        currentUrl={dentist?.photoUrl}
+        initials={(dentist?.name ?? "")
+          .replace(/^Dr\.?\s+/i, "")
+          .split(" ")
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join("")}
+      />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className={labelClass}>
@@ -24,32 +36,41 @@ export function DentistForm({
         </div>
         <div>
           <label htmlFor="slug" className={labelClass}>
-            URL slug
+            Page address (optional)
           </label>
           <input
             id="slug"
             name="slug"
-            required
-            pattern="[a-z0-9-]+"
-            title="Lowercase letters, numbers and hyphens only"
             defaultValue={dentist?.slug}
+            placeholder="made from the name"
             className={inputClass}
           />
+          <p className={hintClass}>
+            The end of the profile link, e.g. /our-team/dr-jane-murphy. Leave blank for a new
+            person; changing it later breaks links already shared.
+          </p>
         </div>
         <div>
           <label htmlFor="role" className={labelClass}>
             Role
           </label>
-          <input id="role" name="role" required defaultValue={dentist?.role} className={inputClass} />
+          <input
+            id="role"
+            name="role"
+            required
+            defaultValue={dentist?.role}
+            placeholder="e.g. General Dentist, Dental Nurse, Hygienist"
+            className={inputClass}
+          />
         </div>
         <div>
           <label htmlFor="qualifications" className={labelClass}>
-            Qualifications
+            Qualifications (optional)
           </label>
           <input
             id="qualifications"
             name="qualifications"
-            required
+            placeholder="e.g. DDS MSc"
             defaultValue={dentist?.qualifications}
             className={inputClass}
           />
@@ -63,7 +84,6 @@ export function DentistForm({
         <textarea
           id="summary"
           name="summary"
-          required
           rows={2}
           defaultValue={dentist?.summary}
           className={inputClass}
@@ -159,13 +179,14 @@ export function DentistForm({
         </div>
         <div>
           <label htmlFor="order" className={labelClass}>
-            Display order (lower shows first)
+            Position on the team page (lower shows first)
           </label>
           <input
             id="order"
             name="order"
             type="number"
-            defaultValue={dentist?.order ?? 0}
+            defaultValue={dentist?.order}
+            placeholder="end of the list"
             className={inputClass}
           />
         </div>
@@ -174,52 +195,38 @@ export function DentistForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="seoTitle" className={labelClass}>
-            SEO title
+            Search title (optional)
           </label>
           <input
             id="seoTitle"
             name="seoTitle"
-            required
             defaultValue={dentist?.seoTitle}
             className={inputClass}
           />
         </div>
         <div>
           <label htmlFor="seoDescription" className={labelClass}>
-            SEO description
+            Search description (optional)
           </label>
           <input
             id="seoDescription"
             name="seoDescription"
-            required
             defaultValue={dentist?.seoDescription}
             className={inputClass}
           />
         </div>
       </div>
 
-      <div>
-        <label htmlFor="photo" className={labelClass}>
-          Photo {dentist ? "(leave blank to keep the current one)" : ""}
-        </label>
-        {dentist?.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={dentist.photoUrl} alt="" className="mt-2 h-20 w-20 rounded-full object-cover" />
-        ) : null}
-        <input
-          id="photo"
-          name="photo"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="mt-1.5 block text-sm"
-        />
-      </div>
+      <p className={hintClass}>
+        Search title and description are what Google shows for this person&apos;s page. Left
+        blank, they are written from the name, role and qualifications.
+      </p>
 
       <button
         type="submit"
         className="rounded-full bg-brand-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
       >
-        Save
+        {dentist ? "Save changes" : "Add to the team"}
       </button>
     </form>
   );

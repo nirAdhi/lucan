@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPost, publishedPosts } from "@/content/posts";
 import { getTreatments } from "@/content/treatments";
+import { getTeamMember } from "@/content/team";
 import { buildMetadata, crumbs } from "@/lib/seo";
 import { articleSchema, breadcrumbSchema } from "@/lib/schema";
+import { initials } from "@/lib/initials";
 import { Card, Container, JsonLd, Section } from "@/components/ui/Layout";
 import { PageHero } from "@/components/sections/Hero";
 import { BookingCta } from "@/components/sections/BookingCta";
@@ -45,6 +47,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = getPost(slug);
   if (!post) notFound();
 
+  // The named clinician behind the piece, when there is one. Resolved from the team table
+  // so the byline, the author box and the Article schema all describe the same person and
+  // link to the same profile page - and so a role change in /admin flows through.
+  const author = post.authorSlug ? await getTeamMember(post.authorSlug) : undefined;
+
   const trail = crumbs(
     { name: "Blog", path: "/blog" },
     { name: post.title, path: `/blog/${post.slug}` },
@@ -66,7 +73,21 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <p className="text-sm text-ink-400">
             <time dateTime={post.publishedAt}>{publishedLabel}</time>
             <span className="mx-2 text-ink-300">&middot;</span>
-            {post.author}
+            {author ? (
+              <>
+                By{" "}
+                <Link
+                  href={`/our-team/${author.slug}`}
+                  rel="author"
+                  className="font-semibold text-ink-600 hover:text-brand-700"
+                >
+                  {author.name}
+                </Link>
+                , {author.role}
+              </>
+            ) : (
+              post.author
+            )}
           </p>
 
           <article className="prose-ldic mt-8 text-[1.05rem] text-ink-600">
@@ -85,9 +106,59 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             })}
           </article>
 
+          {author ? (
+            <aside
+              aria-label="About the author"
+              className="mt-12 rounded-[var(--radius-card)] border border-ink-200 bg-white p-6 sm:flex sm:gap-6"
+            >
+              {author.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element -- practice-supplied, fixed size
+                <img
+                  src={author.photo}
+                  alt={`${author.name}, ${author.role}`}
+                  loading="lazy"
+                  className="h-20 w-20 shrink-0 rounded-full bg-ink-50 object-cover object-top"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xl font-bold text-brand-700"
+                >
+                  {initials(author.name)}
+                </span>
+              )}
+              <div className="mt-4 sm:mt-0">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-400">
+                  About the author
+                </p>
+                <h2 className="mt-1 text-lg">
+                  <Link href={`/our-team/${author.slug}`} className="hover:text-brand-700">
+                    {author.name}
+                  </Link>
+                </h2>
+                <p className="text-sm text-ink-500">
+                  {author.qualifications ? `${author.qualifications}, ` : ""}
+                  {author.role}
+                </p>
+                <div className="mt-3 space-y-2 text-[0.95rem] leading-relaxed text-ink-600">
+                  {(post.authorBio ?? [author.summary]).map((paragraph) => (
+                    <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+                  ))}
+                </div>
+                <Link
+                  href={`/our-team/${author.slug}`}
+                  className="mt-3 inline-block text-sm font-semibold text-brand-700 hover:underline"
+                >
+                  Full profile &rarr;
+                </Link>
+              </div>
+            </aside>
+          ) : null}
+
           <p className="mt-10 rounded-[var(--radius-card)] bg-ink-50 p-5 text-sm leading-relaxed text-ink-500">
-            This article is general information about how the practice works and what treatment
-            costs. It is not dental advice for your own situation - book an examination for that.
+            This article is general information. It is not dental advice for your own
+            situation - treatment recommendations depend on a clinical examination, so book an
+            assessment for that.
           </p>
 
           {related.length > 0 ? (
@@ -123,7 +194,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <BookingCta location="blog-post-footer" />
 
-      <JsonLd data={[articleSchema(post), breadcrumbSchema(trail)]} />
+      <JsonLd data={[articleSchema(post, author), breadcrumbSchema(trail)]} />
     </>
   );
 }

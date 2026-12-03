@@ -128,11 +128,27 @@ export function PracticeMap({ className }: { className?: string }) {
 
 export function DirectionsList() {
   return (
-    <div className="grid gap-6 sm:grid-cols-3">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <h3 className="font-semibold text-ink-900">Patients from nearby</h3>
+        <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-500">
+          {/* Plain prose on the real contact page, not a page per town: the neighbouring
+              areas people genuinely travel from. Mirrors areaServed in the schema. */}
+          As well as Lucan itself, the practice sees patients from{" "}
+          {site.nearbyAreas
+            .filter((area) => area.name !== "Lucan")
+            .map((area) => area.name)
+            .join(", ")}{" "}
+          and across Dublin West.
+        </p>
+      </div>
       <div>
         <h3 className="font-semibold text-ink-900">Finding us</h3>
         <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-500">
-          The practice is in Lucan Village, {site.address.landmark.toLowerCase()}.
+          {/* Lower-case only the first letter: .toLowerCase() on the whole string turned
+              "Opposite AIB Bank" into "opposite aib bank". */}
+          The practice is in Lucan Village,{" "}
+          {site.address.landmark.charAt(0).toLowerCase() + site.address.landmark.slice(1)}.
         </p>
       </div>
       <div>

@@ -102,7 +102,7 @@ export default async function AboutPage() {
                   <div>
                     <dt className="text-ink-400">Hours</dt>
                     <dd className="font-medium text-ink-800">
-                      Mon&ndash;Fri 9am&ndash;5pm. {site.hoursNote}
+                      Mon&ndash;Fri 9am&ndash;5:30pm. {site.hoursNote}
                     </dd>
                   </div>
                   <div>

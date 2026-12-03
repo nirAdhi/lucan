@@ -52,6 +52,12 @@ export default function BlogIndexPage() {
                         year: "numeric",
                       })}
                     </time>
+                    {post.authorSlug ? (
+                      <>
+                        <span className="mx-2 text-ink-300">&middot;</span>
+                        {post.author}
+                      </>
+                    ) : null}
                   </p>
                 </Card>
               ))}

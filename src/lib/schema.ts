@@ -24,7 +24,11 @@ type Json = Record<string, unknown>;
 const dayUri = (day: string) => `https://schema.org/${day}`;
 
 /** The practice itself: a Dentist is a LocalBusiness and a MedicalBusiness in schema.org. */
-export function practiceSchema(rating?: { value: number; count: number }): Json {
+export function practiceSchema(
+  rating?: { value: number; count: number },
+  /** From /admin/settings; falls back to content/site.ts so the schema never regresses. */
+  social: { facebook: string; instagram: string; googlePlaceId?: string } = site.social,
+): Json {
   return {
     "@context": "https://schema.org",
     "@type": "Dentist",
@@ -56,10 +60,19 @@ export function practiceSchema(rating?: { value: number; count: number }): Json 
       opens: slot.opens,
       closes: slot.closes,
     })),
+    // Named neighbouring areas, not just "Lucan": this is what a "dentist near Clondalkin"
+    // query matches against. Kept to places that genuinely border the practice.
     areaServed: [
-      { "@type": "Place", name: "Lucan, Co. Dublin" },
+      ...site.nearbyAreas.map((area) => ({ "@type": "Place", name: `${area.name}, ${area.county}` })),
       { "@type": "Place", name: "Dublin West" },
     ],
+    medicalSpecialty: "Dentistry",
+    currenciesAccepted: "EUR",
+    // Ties the website entity to the Google Business Profile listing, which is what the
+    // Local Pack actually ranks. Only emitted once the Place ID is entered in /admin.
+    ...(social.googlePlaceId
+      ? { hasMap: `https://www.google.com/maps/place/?q=place_id:${social.googlePlaceId}` }
+      : {}),
     // aggregateRating is only ever the live Google figure (see lib/googleRating.ts) -
     // omitted entirely rather than estimated when no rating has been fetched.
     ...(rating
@@ -71,8 +84,8 @@ export function practiceSchema(rating?: { value: number; count: number }): Json 
           },
         }
       : {}),
-    ...(site.social.facebook || site.social.instagram
-      ? { sameAs: [site.social.facebook, site.social.instagram].filter(Boolean) }
+    ...(social.facebook || social.instagram
+      ? { sameAs: [social.facebook, social.instagram].filter(Boolean) }
       : {}),
   };
 }
@@ -144,19 +157,42 @@ export function personSchema(member: TeamMember): Json {
   };
 }
 
-export function articleSchema(post: Post): Json {
+/**
+ * `author` is the resolved team member when the post names one. A Person with a URL the
+ * crawler can follow to a profile page is the E-E-A-T signal for health content; the
+ * Organization fallback is kept for practice-process posts nobody in particular wrote.
+ */
+export function articleSchema(post: Post, author?: TeamMember): Json {
+  const url = absoluteUrl(`/blog/${post.slug}`);
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "@id": `${absoluteUrl(`/blog/${post.slug}`)}#article`,
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
     headline: post.title,
     description: post.excerpt,
-    url: absoluteUrl(`/blog/${post.slug}`),
+    url,
+    image: absoluteUrl("/opengraph-image"),
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
-    author: { "@type": "Organization", name: post.author },
-    publisher: { "@id": PRACTICE_ID },
+    author: author
+      ? {
+          "@type": "Person",
+          "@id": `${absoluteUrl(`/our-team/${author.slug}`)}#person`,
+          name: author.name,
+          jobTitle: author.role,
+          url: absoluteUrl(`/our-team/${author.slug}`),
+          worksFor: { "@id": PRACTICE_ID },
+        }
+      : { "@type": "Organization", "@id": PRACTICE_ID, name: post.author },
+    publisher: {
+      "@type": "Organization",
+      "@id": PRACTICE_ID,
+      name: site.name,
+      logo: { "@type": "ImageObject", url: absoluteUrl("/brand/icon-512.png") },
+    },
     inLanguage: "en-IE",
     articleSection: post.category,
+    isAccessibleForFree: true,
   };
 }

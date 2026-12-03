@@ -6,31 +6,37 @@
  * Tailwind v4 CSS-first config: everything declared here becomes a utility, so
  * `bg-brand-700` and `text-ink-500` work without a tailwind.config file.
  *
- * Type: system stacks by design. The site must build and render with no network access,
- * and a webfont is the single biggest LCP risk on mobile (PRD s54). To adopt a brand
- * typeface later, add next/font in app/layout.tsx and point --font-sans at its variable.
- *
  * Brand ramp: matched to the live ldic.ie mint-teal accent (#66b5ab) at brand-500, with
  * 600-900 darkened along the same hue to clear WCAG AA (4.5:1) as body text on white -
  * the source accent alone is only 3.2:1. Sand is the site's warm oatmeal background,
  * used as the default page tone instead of stark white. Gold is a second, deliberately
  * separate accent reserved for primary booking CTAs (ink-900 text on gold-500 clears
  * 8.8:1) - brand teal stays the identity color everywhere else (links, icons, sections).
+ *
+ * Type and shape (2026-11-29): the colours above are the practice's own, but the
+ * typography and surfaces are editorial - a light serif for headings with an italic
+ * emphasis word, a quiet grotesque for body text, large radii and soft layered shadows.
+ * A navy re-colouring was tried the same day and rejected; only the type and the shapes
+ * were kept from it.
  */
 @theme {
-  --color-brand-50: #f1f9f8;
-  --color-brand-100: #dff1ef;
-  --color-brand-200: #c0e3de;
-  --color-brand-300: #97cec7;
-  --color-brand-400: #75bdb3;
-  --color-brand-500: #64b4aa;
+  /* Brand teals follow the practice's existing site (ldic.ie): its light button teal
+     #62b6ab is 400, its strong button teal #099383 sits between 500 and 600 (600 is a
+     touch darker so white text and small teal text pass 4.5:1), and its slate green
+     #38605b is the basis for 800 and 900. */
+  --color-brand-50: #eff9f7;
+  --color-brand-100: #d9f1ed;
+  --color-brand-200: #b5e3dc;
+  --color-brand-300: #8ad0c6;
+  --color-brand-400: #62b6ab;
+  --color-brand-500: #2ea596;
   /* Nudged darker from #347f76: it cleared 4.5:1 on white (4.73) but the page background
      later moved to sand, where it dropped to 4.20 and failed for the small uppercase
      eyebrow text it is used for. Now 4.66 on sand. */
-  --color-brand-600: #31776f;
-  --color-brand-700: #276862;
-  --color-brand-800: #1b504c;
-  --color-brand-900: #123a37;
+  --color-brand-600: #087a6c;
+  --color-brand-700: #0f6b60;
+  --color-brand-800: #2c5752;
+  --color-brand-900: #1b3f3b;
 
   --color-sand-50: #f5f1ea;
   --color-sand-100: #eee8dd;
@@ -42,6 +48,7 @@
   --color-gold-50: #fef8ec;
   --color-gold-100: #fbeed0;
   --color-gold-200: #f9db9f;
+  --color-gold-300: #f6cb74;
   --color-gold-400: #f3bb49;
   --color-gold-500: #edab26;
   --color-gold-600: #cf8517;
@@ -66,20 +73,24 @@
   --color-urgent-600: #c8262c;
   --color-urgent-700: #a81f24;
 
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    "Noto Sans", sans-serif;
+  /* Review stars use Google's own yellow, so they read as Google's rating. */
+  --color-star: #fbbc04;
 
-  /* Editorial italic accent for single emphasis words in headlines - see components/ui/Accent.tsx. */
+  /* Body and UI: Hanken Grotesk, with the system stack behind it - see lib/fonts.ts. */
+  --font-sans:
+    var(--font-body-face), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+
+  /* Italic emphasis words in headlines - see components/ui/Accent.tsx. */
   --font-accent: var(--font-accent-face), Georgia, "Times New Roman", serif;
 
-  /* Rounded geometric display face for h1/h2 - see lib/fonts.ts. */
-  --font-display: var(--font-display-face), var(--font-sans);
+  /* Light serif for headings - see lib/fonts.ts. */
+  --font-display: var(--font-display-face), Georgia, "Times New Roman", serif;
 
-  --radius-card: 1.25rem;
+  --radius-card: 1.5rem;
 
-  --shadow-soft: 0 1px 2px rgb(20 24 27 / 0.04), 0 8px 24px -12px rgb(20 24 27 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(20 24 27 / 0.05), 0 16px 40px -16px rgb(20 24 27 / 0.18);
+  --shadow-soft: 0 1px 3px rgb(20 24 27 / 0.05), 0 10px 25px -12px rgb(20 24 27 / 0.12);
+  --shadow-lift: 0 4px 14px rgb(20 24 27 / 0.06), 0 22px 44px -16px rgb(20 24 27 / 0.2);
 }
 
 @layer base {
@@ -108,13 +119,14 @@
     text-wrap: balance;
   }
 
-  /* The two biggest headline levels get the rounded display face - reserved for moments
-     that matter (hero, section titles), not every card/label heading. */
+  /* Headings down to card titles are set in the serif at a regular weight - the size and
+     the face carry the hierarchy, so nothing needs to be bold. h4 stays in the sans. */
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    letter-spacing: -0.015em;
   }
 
   p {
@@ -162,6 +174,63 @@
   100% {
     transform: scale(1.08) translate3d(-1.5%, -1%, 0);
   }
+}
+
+/**
+ * Background for the split heroes (homepage and landing page): warm paper with a soft
+ * teal bloom behind the framed card on the right and a faint gold one low on the left.
+ * Static - there is nothing here to animate or to wait for.
+ */
+.hero-wash {
+  background:
+    radial-gradient(52% 62% at 88% 22%, rgb(98 182 171 / 0.3), transparent 70%),
+    radial-gradient(40% 46% at 4% 96%, rgb(249 219 159 / 0.3), transparent 72%),
+    linear-gradient(180deg, #fbf9f5, var(--color-sand-50));
+}
+
+/* Homepage hero rotation (components/sections/HeroSlides.tsx). The bar under the active
+   tab fills over the time a slide is shown, and the next slide is shown when it finishes -
+   so this duration IS the slide duration. With reduced motion there is no animation, so
+   the slides never advance by themselves. */
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hero-progress {
+  transform-origin: left;
+  animation: hero-progress 7s linear forwards;
+}
+@keyframes hero-badge-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-badge-in {
+  animation: hero-badge-in 0.45s ease-out;
+}
+/* Header menus ease in as they open (components/layout/SiteHeader.tsx). */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.menu-in {
+  animation: menu-in 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-in { animation: none; }
+}
+
+/* The Google rating card bobs gently so the eye finds it. */
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.hero-float {
+  animation: hero-float 4.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-progress { animation: none; transform: none; }
+  .hero-badge-in { animation: none; }
+  .hero-float { animation: none; }
 }
 
 .hero-gradient {

@@ -6,7 +6,7 @@ import { getTeam } from "@/content/team";
 import { homepageFaqs } from "@/content/faqs";
 import { buildMetadata, crumbs } from "@/lib/seo";
 import { breadcrumbSchema, faqSchema, practiceSchema } from "@/lib/schema";
-import { getGoogleRating } from "@/lib/googleRating";
+import { forSchema, getGoogleRating } from "@/lib/googleRating";
 import { Card, Container, JsonLd, Section, SectionHeading } from "@/components/ui/Layout";
 import { FaqList } from "@/components/ui/Faq";
 import { PageHero } from "@/components/sections/Hero";
@@ -58,7 +58,7 @@ export default async function LucanLocationPage() {
       <PageHero
         eyebrow="Lucan, Co. Dublin"
         title="Your dentist in Lucan Village"
-        intro={`${site.name} is in the centre of Lucan Village, ${site.address.landmark.toLowerCase()}. Open Monday to Friday, 9am to 5pm, with some Saturdays by appointment.`}
+        intro={`${site.name} is in the centre of Lucan Village, ${site.address.landmark.toLowerCase()}. Open Monday to Friday, 9am to 5:30pm, with some Saturdays by appointment.`}
         trail={trail}
         actions={
           <>
@@ -130,7 +130,8 @@ export default async function LucanLocationPage() {
                       {member.name}
                     </Link>
                     <p className="text-sm text-ink-500">
-                      {member.role} &middot; {member.qualifications}
+                      {member.role}
+                          {member.qualifications ? <> &middot; {member.qualifications}</> : null}
                     </p>
                   </li>
                 ))}
@@ -168,7 +169,7 @@ export default async function LucanLocationPage() {
 
       <BookingCta location="location-footer" />
 
-      <JsonLd data={[practiceSchema(rating ?? undefined), faqSchema(homepageFaqs), breadcrumbSchema(trail)]} />
+      <JsonLd data={[practiceSchema(forSchema(rating)), faqSchema(homepageFaqs), breadcrumbSchema(trail)]} />
     </>
   );
 }

@@ -15,38 +15,79 @@ function lines(value: FormDataEntryValue | null): string[] {
     .filter(Boolean);
 }
 
-async function readFields(formData: FormData) {
+function text(formData: FormData, name: string): string {
+  return String(formData.get(name) ?? "").trim();
+}
+
+/** "Dr. Mariam Al-Quzweeni" -> "dr-mariam-al-quzweeni". Accents are folded to plain letters. */
+function slugify(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** The page address must be unique; if the name is already taken, add -2, -3 and so on. */
+async function uniqueSlug(wanted: string, ownId?: string): Promise<string> {
+  const base = wanted || "team-member";
+  for (let n = 1; ; n++) {
+    const candidate = n === 1 ? base : `${base}-${n}`;
+    const existing = await prisma.dentist.findUnique({ where: { slug: candidate } });
+    if (!existing || existing.id === ownId) return candidate;
+  }
+}
+
+/**
+ * Only name and role are required. The page address and the search-engine title and
+ * description are worked out from them when left blank, so adding a new team member does
+ * not need anyone who knows what a slug is.
+ */
+async function readFields(formData: FormData, ownId?: string) {
   const photoFile = formData.get("photo");
   let photoUrl: string | undefined;
   if (photoFile instanceof File && photoFile.size > 0) {
     photoUrl = await saveUploadedPhoto(photoFile);
   }
 
+  const name = text(formData, "name");
+  const role = text(formData, "role");
+  const qualifications = text(formData, "qualifications");
+  const summary = text(formData, "summary");
+
   return {
-    slug: String(formData.get("slug") ?? "").trim(),
-    name: String(formData.get("name") ?? "").trim(),
-    role: String(formData.get("role") ?? "").trim(),
-    qualifications: String(formData.get("qualifications") ?? "").trim(),
-    summary: String(formData.get("summary") ?? "").trim(),
+    slug: await uniqueSlug(slugify(text(formData, "slug") || name), ownId),
+    name,
+    role,
+    qualifications,
+    summary,
     bio: lines(formData.get("bio")),
     specialities: lines(formData.get("specialities")),
     tags: lines(formData.get("tags")),
     treatments: formData.getAll("treatments").map(String),
     languages: lines(formData.get("languages")),
-    registration: String(formData.get("registration") ?? "").trim() || null,
-    seoTitle: String(formData.get("seoTitle") ?? "").trim(),
-    seoDescription: String(formData.get("seoDescription") ?? "").trim(),
+    registration: text(formData, "registration") || null,
+    seoTitle: text(formData, "seoTitle") || `${name} | ${role}, Lucan | LDIC`,
+    seoDescription:
+      text(formData, "seoDescription") ||
+      `${name}${qualifications ? ` (${qualifications})` : ""} - ${role} at Lucan Dental & Implantology Centre, Lucan Village, Co. Dublin.`,
     order: Number(formData.get("order") ?? 0) || 0,
     photoUrl,
+    removePhoto: formData.get("removePhoto") === "on",
   };
 }
 
 export async function createDentist(formData: FormData): Promise<void> {
   await requireAdmin();
-  const fields = await readFields(formData);
+  const { removePhoto: _removePhoto, ...fields } = await readFields(formData);
+
+  // A new person goes to the end of the team unless a position was typed in.
+  const last = await prisma.dentist.findFirst({ orderBy: { order: "desc" } });
+  const order = formData.get("order") ? fields.order : (last?.order ?? -1) + 1;
 
   await prisma.dentist.create({
-    data: { ...fields, photoUrl: fields.photoUrl ?? null },
+    data: { ...fields, order, photoUrl: fields.photoUrl ?? null },
   });
 
   revalidateTag("dentists");
@@ -55,14 +96,14 @@ export async function createDentist(formData: FormData): Promise<void> {
 
 export async function updateDentist(id: string, formData: FormData): Promise<void> {
   await requireAdmin();
-  const fields = await readFields(formData);
+  const { removePhoto, photoUrl, ...fields } = await readFields(formData, id);
 
   await prisma.dentist.update({
     where: { id },
     data: {
       ...fields,
-      // Only overwrite the stored photo if a new one was actually uploaded this submit.
-      ...(fields.photoUrl ? { photoUrl: fields.photoUrl } : {}),
+      // A new upload replaces the photo; ticking "remove" clears it; otherwise it is kept.
+      ...(photoUrl ? { photoUrl } : removePhoto ? { photoUrl: null } : {}),
     },
   });
 

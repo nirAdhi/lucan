@@ -41,7 +41,7 @@ export async function GoogleReviews() {
 
 function StarRow({ value }: { value: number }) {
   return (
-    <div className="flex gap-0.5 text-gold-500" aria-label={`${value} out of 5 stars`}>
+    <div className="flex gap-0.5 text-star" aria-label={`${value} out of 5 stars`}>
       {Array.from({ length: 5 }, (_, i) => (
         <svg key={i} width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path

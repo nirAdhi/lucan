@@ -139,15 +139,20 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
                 </Card>
               ) : null}
 
-              <Card>
-                <h3 className="text-lg">Qualifications</h3>
-                <p className="mt-2 text-[0.95rem] text-ink-600">{member.qualifications}</p>
-                {member.registration ? (
-                  <p className="mt-2 text-sm text-ink-400">
-                    Dental Council of Ireland registration: {member.registration}
-                  </p>
-                ) : null}
-              </Card>
+              {/* Left out entirely when neither is recorded - an empty card reads as a fault. */}
+              {member.qualifications || member.registration ? (
+                <Card>
+                  <h3 className="text-lg">Qualifications</h3>
+                  {member.qualifications ? (
+                    <p className="mt-2 text-[0.95rem] text-ink-600">{member.qualifications}</p>
+                  ) : null}
+                  {member.registration ? (
+                    <p className="mt-2 text-sm text-ink-400">
+                      Dental Council of Ireland registration: {member.registration}
+                    </p>
+                  ) : null}
+                </Card>
+              ) : null}
             </div>
           </div>
         </Container>

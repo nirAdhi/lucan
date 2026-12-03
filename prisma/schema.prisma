@@ -101,3 +101,14 @@ model CaseStudy {
 
   @@map("case_studies")
 }
+
+/// Key/value settings the practice edits in /admin/settings: tracking IDs, social links,
+/// the WhatsApp number. Kept as rows rather than columns so adding a setting is a line in
+/// content/settings.ts, not a migration. Typed access and defaults live there, never here.
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}
