@@ -28,13 +28,13 @@ type StepId = "root" | "question" | "emergency";
 const bookHref = (reason: string) => `${cta.book.href}?reason=${encodeURIComponent(reason)}`;
 
 /**
- * What appears by itself, and when. A few seconds after arrival the menu opens by itself
- * on a desktop; on a phone a small one-line greeting pops up beside the photo instead
- * (see the timer below for why). Either way it happens once per visit: closing it with
- * the X or Escape keeps it closed until the tab is closed.
+ * What appears by itself, and when. One second after arrival a small one-line greeting
+ * pops up beside the photo. Five seconds later, on a desktop, the full menu opens in its
+ * place; a phone keeps the greeting (see the timers below for why). It happens once per
+ * visit: closing either with the X or Escape keeps both away until the tab is closed.
  */
-const BADGE_AFTER_MS = 3000;
-const GREETING_AFTER_MS = 6000;
+const GREETING_AFTER_MS = 1000;
+const MENU_AFTER_MS = 6000;
 
 /** The face on the launcher and in the menu header - supplied by the practice. */
 const PHOTO = "/brand/talk-to-us.jpg";
@@ -67,30 +67,30 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
     }
     if (dismissed) return;
 
-    const badgeTimer = window.setTimeout(() => {
-      if (!engagedRef.current) setBadge(true);
-    }, BADGE_AFTER_MS);
-
-    const openTimer = window.setTimeout(() => {
+    // Step 1, after one second: the one-line greeting beside the photo, on every device.
+    const greetingTimer = window.setTimeout(() => {
       if (engagedRef.current) return;
-      // On a desktop the full menu opens by itself (the practice's decision, 2026-12-04):
-      // there is room for it in the corner. It does not move focus - yanking the caret out
-      // of whatever someone is reading is hostile, and keyboard users lose their place.
-      // On a phone the same menu covers most of the screen, and Google marks a page down
-      // for an overlay that hides its content on arrival, so phones get the one-line
-      // greeting, which opens the menu with one tap.
-      if (window.matchMedia("(min-width: 1024px)").matches) {
-        setStep("root");
-        setOpen(true);
-        setBadge(false);
-      } else {
-        setTeaser(true);
-      }
+      setBadge(true);
+      setTeaser(true);
     }, GREETING_AFTER_MS);
 
+    // Step 2, after six seconds: on a desktop the full menu opens by itself and replaces
+    // the greeting (the practice's decision, 2026-12-04). It does not move focus - yanking
+    // the caret out of whatever someone is reading is hostile, and keyboard users lose
+    // their place. On a phone the same menu covers most of the screen, and Google marks a
+    // page down for an overlay that hides its content on arrival, so phones keep the
+    // greeting, which opens the menu with one tap.
+    const menuTimer = window.setTimeout(() => {
+      if (engagedRef.current) return;
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+      setStep("root");
+      setOpen(true);
+      setBadge(false);
+    }, MENU_AFTER_MS);
+
     return () => {
-      window.clearTimeout(badgeTimer);
-      window.clearTimeout(openTimer);
+      window.clearTimeout(greetingTimer);
+      window.clearTimeout(menuTimer);
     };
   }, []);
 
