@@ -13,12 +13,21 @@ import { cta } from "@/content/site";
 
 const trail = crumbs({ name: "Patient Stories", path: "/patient-stories" });
 
-export const metadata: Metadata = buildMetadata({
-  title: "Patient Stories | Lucan Dental & Implantology Centre",
-  description:
-    "Patient stories from Lucan Dental & Implantology Centre, published with patient consent. See what treatment at the practice involves, from first visit to result.",
-  path: "/patient-stories",
-});
+/**
+ * Kept out of search results while there is nothing on it: an indexed page that says
+ * "stories are being collected" is a poor first impression in Google. It becomes
+ * indexable by itself the moment the first consented story or testimonial is published.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const testimonials = await getTestimonials();
+  return buildMetadata({
+    title: "Patient Stories | Lucan Dental & Implantology Centre",
+    description:
+      "Patient stories from Lucan Dental & Implantology Centre, published with patient consent. See what treatment at the practice involves, from first visit to result.",
+    path: "/patient-stories",
+    index: patientStories.length > 0 || testimonials.length > 0,
+  });
+}
 
 export default async function PatientStoriesPage() {
   // Admin-managed and consent-gated - see content/testimonials.ts.
@@ -87,7 +96,7 @@ export default async function PatientStoriesPage() {
                 );
               })}
             </ul>
-          ) : (
+          ) : hasContent ? null : (
             /* Honest empty state. Fabricated testimonials would be a false review, so the
                page ships with the layout ready and no invented content (PRD s43). */
             <div className="mx-auto max-w-2xl rounded-[var(--radius-card)] border border-dashed border-ink-300 bg-ink-50 p-10 text-center">

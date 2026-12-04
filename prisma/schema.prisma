@@ -112,3 +112,33 @@ model SiteSetting {
 
   @@map("site_settings")
 }
+
+/// First-party visitor statistics, shown at /admin/analytics. One row per page view or
+/// tracked action (a click on Book or the phone number, a completed enquiry).
+///
+/// Deliberately holds nothing that identifies a person: no IP address, no user agent, no
+/// cookie id. `visitor` is a one-way hash of (a server secret + the date + IP + browser),
+/// so the same person counts once per day but cannot be recognised the next day, and the
+/// hash cannot be turned back into an IP. See src/app/api/hit/route.ts.
+model AnalyticsHit {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  /// "pageview", or an event name from lib/analytics.ts such as "book_click".
+  kind      String
+  /// Path only, never the query string (which can carry personal data).
+  path      String
+  /// Hostname the visitor came from, when it was another site. Null for direct visits.
+  referrer  String?
+  source    String?
+  medium    String?
+  campaign  String?
+  /// "mobile", "tablet" or "desktop".
+  device    String
+  visitor   String
+  /// Where on the page an action happened, e.g. "header" (cta_location).
+  detail    String?
+
+  @@index([createdAt])
+  @@index([kind, createdAt])
+  @@map("analytics_hits")
+}

@@ -1,8 +1,10 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { captureAttribution } from "@/lib/attribution";
+import { sendHit } from "@/lib/beacon";
 
 /**
  * GA4 / Google Ads loading, cookie consent and attribution capture (PRD s38, s40, s72).
@@ -17,7 +19,14 @@ import { captureAttribution } from "@/lib/attribution";
  * Attribution capture is separate and runs regardless, because it uses sessionStorage for
  * the visitor's own enquiry - it is not tracking, sets no cookie and leaves nothing behind
  * after the tab closes. It is what lets a booking answer "which campaign produced this?".
+ *
+ * The practice's own visitor statistics (/admin/analytics) are separate again: one beacon
+ * per page view to /api/hit, which stores nothing on the device and nothing that identifies
+ * the visitor, so it does not wait for consent. See that route for the detail.
  */
+
+/** Fired by CookieSettingsButton to bring the banner back so a choice can be changed. */
+const REOPEN_EVENT = "ldic:cookie-settings";
 
 const CONSENT_KEY = "ldic.consent.analytics.v1";
 
@@ -43,6 +52,7 @@ export function Analytics({
   /** "AW-xxx/label" for the Lead conversion action, or "" when not set up yet. */
   adsSendTo: string;
 }) {
+  const pathname = usePathname();
   const [consent, setConsent] = useState<Consent>("unset");
   const [ready, setReady] = useState(false);
 
@@ -50,7 +60,19 @@ export function Analytics({
     setConsent(readConsent());
     setReady(true);
     captureAttribution();
+
+    // Consent must be as easy to withdraw as to give: the privacy page has a button that
+    // clears the stored choice and fires this event, which brings the banner back.
+    const reopen = () => setConsent("unset");
+    window.addEventListener(REOPEN_EVENT, reopen);
+    return () => window.removeEventListener(REOPEN_EVENT, reopen);
   }, []);
+
+  // One first-party beacon per page view. Declared after the effect above so the campaign
+  // data for the visit has been captured before the first beacon reads it.
+  useEffect(() => {
+    sendHit("pageview");
+  }, [pathname]);
 
   // The moment consent exists, define gtag as a queue so anything tracked while gtag.js is
   // still downloading is replayed by it, not dropped. gtag.js adopts the same dataLayer.
@@ -83,16 +105,18 @@ export function Analytics({
       {consent === "granted" ? (
         <>
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`}
             strategy="afterInteractive"
           />
+          {/* The IDs are validated when saved (admin/settings/actions.ts) AND written with
+              JSON.stringify here, so they can only ever be string values, never code. */}
           <Script id="ga4-init" strategy="afterInteractive">
             {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
-gtag('config', '${ga4Id}', { anonymize_ip: true });
-${adsId ? `gtag('config', '${adsId}');` : ""}`}
+gtag('config', ${JSON.stringify(ga4Id)}, { anonymize_ip: true });
+${adsId ? `gtag('config', ${JSON.stringify(adsId)});` : ""}`}
           </Script>
         </>
       ) : null}
@@ -130,5 +154,39 @@ ${adsId ? `gtag('config', '${adsId}');` : ""}`}
         </div>
       ) : null}
     </>
+  );
+}
+
+/**
+ * "Change my cookie choice", for the privacy page. Clears the stored decision and brings
+ * the banner back. Declining after having accepted takes full effect on the next page
+ * load, because a script that has already loaded cannot be unloaded.
+ */
+export function CookieSettingsButton() {
+  const [cleared, setCleared] = useState(false);
+
+  return (
+    <span className="inline-flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        onClick={() => {
+          try {
+            window.localStorage.removeItem(CONSENT_KEY);
+          } catch {
+            // Storage blocked: there was no stored choice to clear.
+          }
+          window.dispatchEvent(new Event(REOPEN_EVENT));
+          setCleared(true);
+        }}
+        className="rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-semibold text-ink-800 transition-colors hover:border-brand-400 hover:text-brand-800"
+      >
+        Change my cookie choice
+      </button>
+      {cleared ? (
+        <span role="status" className="text-sm text-ink-500">
+          Your previous choice has been cleared.
+        </span>
+      ) : null}
+    </span>
   );
 }

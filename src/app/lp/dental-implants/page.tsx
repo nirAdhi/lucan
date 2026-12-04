@@ -15,6 +15,7 @@ import {
   LandingStickyBar,
 } from "@/components/lp/LandingChrome";
 import { ImplantQuiz } from "@/components/lp/ImplantQuiz";
+import { HeroTicks, LandingRating, PriceCards, ProcessSteps } from "@/components/lp/LandingSections";
 import { EasyToReach } from "@/components/sections/EasyToReach";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { HeroBadge } from "@/components/sections/VideoHero";
@@ -273,6 +274,7 @@ export default async function ImplantsLandingPage() {
           <Container width="wide">
             <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-x-16 lg:gap-y-9">
               <div className="lg:col-start-1 lg:row-start-1 lg:pt-4">
+                <LandingRating />
                 <p className="hidden font-accent text-lg italic text-brand-700 sm:block">
                   {site.name} &middot; Lucan Village
                 </p>
@@ -304,6 +306,7 @@ export default async function ImplantsLandingPage() {
                     <span className="font-normal text-brand-700">&middot; published prices, written plan</span>
                   </p>
                 ) : null}
+                <HeroTicks items={DIFFERENTIATORS.map((item) => item.title)} />
               </div>
 
               <div className="relative lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24">
@@ -324,7 +327,8 @@ export default async function ImplantsLandingPage() {
               </div>
 
               <div className="lg:col-start-1 lg:row-start-2">
-                <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                {/* On a phone these are the one-line ticks above the form instead. */}
+                <ul className="hidden gap-x-6 gap-y-5 sm:grid sm:grid-cols-2">
                   {DIFFERENTIATORS.map((item, index) => (
                     <li key={item.title} className="border-t border-ink-200 pt-4">
                       <p className="text-xs font-semibold tracking-[0.16em] text-brand-600">0{index + 1}</p>
@@ -334,7 +338,7 @@ export default async function ImplantsLandingPage() {
                   ))}
                 </ul>
 
-                <p className="mt-8 text-sm text-ink-500">
+                <p className="text-sm text-ink-500 sm:mt-8">
                   Prefer to talk it through?{" "}
                   <a href={`tel:${site.phoneE164}`} className="font-semibold text-brand-700 underline">
                     {site.phone}
@@ -509,30 +513,7 @@ export default async function ImplantsLandingPage() {
               title="From first appointment to final tooth"
               intro={`${treatment.timeline} Where a step has a published price, it is shown with the step.`}
             />
-            <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {treatment.process.map((step, index) => (
-                <li
-                  key={step.title}
-                  className="rounded-[var(--radius-card)] border border-ink-200 bg-white p-6 shadow-[var(--shadow-soft)]"
-                >
-                  <span aria-hidden="true" className="font-display text-4xl leading-none text-brand-300">
-                    0{index + 1}
-                  </span>
-                  <h3 className="mt-3 text-xl">{step.title}</h3>
-                  <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{step.body}</p>
-                  {stepPrices(index).length > 0 ? (
-                    <dl className="mt-4 space-y-1.5 border-t border-ink-100 pt-4 text-sm">
-                      {stepPrices(index).map((price) => (
-                        <div key={price.slug} className="flex justify-between gap-4">
-                          <dt className="text-ink-500">{price.name}</dt>
-                          <dd className="shrink-0 font-semibold text-ink-900">{price.price}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
+            <ProcessSteps steps={treatment.process} pricesFor={stepPrices} />
           </Container>
         </Section>
 
@@ -546,20 +527,7 @@ export default async function ImplantsLandingPage() {
               intro="These are the practice's published prices, the same ones shown on the main website. Your own plan is confirmed in writing after the consultation."
             />
 
-            {headlinePrices.length > 0 ? (
-              <ul className="mt-8 grid gap-4 sm:grid-cols-3">
-                {headlinePrices.map((price) => (
-                  <li
-                    key={price.slug}
-                    className="rounded-[var(--radius-card)] border border-ink-200 bg-white p-6"
-                  >
-                    <p className="text-sm font-semibold text-ink-500">{price.name}</p>
-                    <p className="mt-2 font-display text-4xl tracking-tight text-ink-900">{price.price}</p>
-                    {price.note ? <p className="mt-2 text-sm text-ink-500">{price.note}</p> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <PriceCards prices={headlinePrices} />
 
             <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-start">
               <div>
@@ -587,7 +555,14 @@ export default async function ImplantsLandingPage() {
               <div>
                 <PriceTable items={prices} caption="Implant treatment, in full" />
                 <p className="mt-3 text-xs text-ink-400">
-                  {pricingDisclaimer} Last updated {pricingLastUpdated}.
+                  {pricingDisclaimer} Last updated{" "}
+                  {new Date(`${pricingLastUpdated}T00:00:00Z`).toLocaleDateString("en-IE", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  })}
+                  .
                 </p>
               </div>
             </div>

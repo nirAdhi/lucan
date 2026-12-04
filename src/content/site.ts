@@ -108,13 +108,36 @@ export const site = {
    * the Place ID and API key so it updates by itself. Set value to 0 to show no rating.
    */
   /**
-   * Photographs of the practice itself (reception, a surgery, the CT scanner), for the
-   * "Inside the practice" section on the homepage. Empty until the practice supplies
-   * them: put the files in public/practice and list them here, e.g.
-   * { src: "/practice/reception.jpg", alt: "The reception area" }. The first is shown
-   * largest. Never stock images - see components/sections/InsideThePractice.tsx.
+   * The clinic tour in the "Inside the practice" section on the homepage: photographs of
+   * the practice itself, one per stop, shown in this order (the way a patient walks in is
+   * the natural one: outside, reception, a surgery, the CT scanner). Empty until the
+   * practice supplies them: put the files in public/practice and list them here, e.g.
+   *   { src: "/practice/reception.jpg", alt: "The reception desk and waiting area",
+   *     label: "Reception", caption: "Where you check in. There is seating for..." }
+   * `label` names the stop; `caption` is one sentence over the picture. Both are optional.
+   * Landscape photos, about 1600px wide, under 300KB each. Captions state only what is
+   * true of the room shown. Never stock images - see components/sections/InsideThePractice.tsx.
    */
-  practicePhotos: [] as { src: string; alt: string }[],
+  practicePhotos: [] as { src: string; alt: string; label?: string; caption?: string }[],
+  /**
+   * The short film in the "Inside the practice" section (components/sections/PracticeVideo.tsx).
+   * Nothing is downloaded until a visitor presses play, so it does not slow the homepage.
+   * Same Cloudinary delivery as the hero below: a re-encoded, width-capped copy, never the
+   * master. `so_3` on the poster is the frame at 3s, the opening title card.
+   *
+   * NOT CLEARED FOR GO-LIVE. This file was supplied on 2026-12-04 as a stand-in "for now".
+   * It is not footage of the practice: after the title card it is treatment animations
+   * (veneers, bridge, root canal, braces) carrying a "Pardinas" watermark, i.e. another
+   * clinic's animations. Before the site goes live either the practice shows it holds a
+   * licence for them, or this is replaced with its own footage. Set src to "" to hide it.
+   */
+  practiceVideo: {
+    src: "https://res.cloudinary.com/dsiratycd/video/upload/f_auto:video,q_auto,w_1280,c_limit/v1796393167/Lucan_Dental_Website_Short_f4hm6q.mp4" as string,
+    poster:
+      "https://res.cloudinary.com/dsiratycd/video/upload/so_3,f_auto,q_auto,w_1280,c_limit/v1796393167/Lucan_Dental_Website_Short_f4hm6q.jpg" as string,
+    title: "A short film from the practice",
+    seconds: 24,
+  },
   googleRatingSnapshot: { value: 4.8, count: 79 } as { value: number; count: number },
   /**
    * Homepage hero backdrop (components/sections/VideoHero.tsx).

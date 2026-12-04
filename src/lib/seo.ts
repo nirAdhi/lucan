@@ -31,8 +31,8 @@ export type SeoInput = {
   follow?: boolean;
   ogType?: "website" | "article" | "profile";
   /**
-   * Social share image. Left undefined by default: no og:image tag is emitted rather than
-   * pointing at a file that does not exist. See docs/SEO-LAUNCH-CHECKLIST.md.
+   * Social share image. Defaults to the generated practice card (app/opengraph-image.tsx),
+   * so a link pasted into WhatsApp, Facebook or iMessage always has a preview picture.
    */
   ogImage?: { url: string; width?: number; height?: number; alt: string };
   publishedTime?: string;
@@ -48,7 +48,8 @@ export function buildMetadata(input: SeoInput): Metadata {
     index = true,
     follow = true,
     ogType = "website",
-    ogImage,
+    // Relative on purpose: Next resolves it against metadataBase (the site origin).
+    ogImage = { url: "/opengraph-image", width: 1200, height: 630, alt: site.name },
     publishedTime,
     modifiedTime,
   } = input;

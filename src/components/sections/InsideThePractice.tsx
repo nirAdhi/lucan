@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import { Container, Section } from "@/components/ui/Layout";
+import { PracticeTour } from "./PracticeTour";
+import { PracticeVideo } from "./PracticeVideo";
 
 /**
  * "Inside the practice": what the place is like, before the page gets to what is treated.
@@ -10,9 +12,10 @@ import { Container, Section } from "@/components/ui/Layout";
  * line is something the practice says about itself on ldic.ie (Our Practice, New Patients,
  * FAQ) or that is on its price list - nothing here is a claim invented for effect.
  *
- * PHOTOS: the section is built to lead with photographs of the practice (reception, a
- * surgery, the CT scanner). None have been supplied yet, so `site.practicePhotos` is empty
- * and the section shows the six points alone. Add photos there and the gallery appears.
+ * TOUR: the section is built to lead with a short photo tour of the practice (reception, a
+ * surgery, the CT scanner) - see PracticeTour.tsx. No photos have been supplied yet, so
+ * `site.practicePhotos` is empty and the section shows the six points alone. Add photos
+ * there and the tour appears, one stop per photo, in the order listed.
  * Stock pictures or footage of some other clinic must not be used: this section is the
  * practice showing its own rooms.
  */
@@ -52,6 +55,7 @@ const POINTS: { title: string; body: string; icon: ReactNode }[] = [
 
 export function InsideThePractice() {
   const photos = site.practicePhotos;
+  const video = site.practiceVideo;
 
   return (
     <Section tone="sand">
@@ -74,27 +78,9 @@ export function InsideThePractice() {
             </p>
           </div>
 
-          <div>
-            {photos.length > 0 ? (
-              <ul className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {photos.slice(0, 4).map((photo, index) => (
-                  <li
-                    key={photo.src}
-                    className={`overflow-hidden rounded-[var(--radius-card)] bg-ink-100 ${
-                      index === 0 ? "col-span-2 row-span-2" : ""
-                    }`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- practice-supplied */}
-                    <img
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                      className="aspect-[4/3] h-full w-full object-cover"
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+          <div className="min-w-0">
+            {video.src ? <PracticeVideo {...video} /> : null}
+            {photos.length > 0 ? <PracticeTour stops={photos} /> : null}
 
             <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-ink-200 bg-ink-200 sm:grid-cols-2">
               {POINTS.map((point) => (

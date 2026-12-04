@@ -12,6 +12,8 @@
  * every call here is a no-op, which is the whole consent story in one line.
  */
 
+import { sendHit } from "@/lib/beacon";
+
 /** The GA4 event names from PRD s40. Keeping them in a union stops silent typos. */
 export type AnalyticsEvent =
   | "book_click"
@@ -47,7 +49,14 @@ declare global {
  * finished downloading are not lost.
  */
 export function track(event: AnalyticsEvent, params: Params = {}): void {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (typeof window === "undefined") return;
+
+  // The practice's own counter (/admin/analytics) gets every event, consent or not: it
+  // stores nothing on the device and nothing identifying. Google only gets it below,
+  // and only once the visitor has accepted the banner.
+  sendHit(event, typeof params.cta_location === "string" ? params.cta_location : undefined);
+
+  if (typeof window.gtag !== "function") return;
 
   const clean: Params = {};
   for (const [key, value] of Object.entries(params)) {

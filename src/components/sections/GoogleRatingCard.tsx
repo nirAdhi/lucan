@@ -23,7 +23,6 @@ export async function GoogleRatingCard() {
       href={rating.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Rated ${rating.value.toFixed(1)} out of 5 from ${rating.count} Google reviews. Opens Google.`}
       className="group block w-[13.5rem] rounded-3xl bg-white p-4 shadow-[var(--shadow-lift)] ring-1 ring-ink-900/5"
     >
       <div className="flex items-center gap-3">
@@ -39,7 +38,10 @@ export async function GoogleRatingCard() {
               ★★★★★
             </span>
           </span>
-          <p className="mt-1 text-xs font-semibold text-brand-700">{rating.count} reviews</p>
+          <p className="mt-1 text-xs font-semibold text-brand-700">
+            <span className="sr-only">out of 5 on Google, from </span>
+            {rating.count} reviews
+          </p>
         </div>
       </div>
 

@@ -45,6 +45,27 @@ export function LandingHeader() {
   );
 }
 
+/** A large "call the practice" button for the body of a page, with the click counted. */
+export function LandingCallButton({ location }: { location: string }) {
+  return (
+    <a
+      href={`tel:${site.phoneE164}`}
+      onClick={() => track("phone_click", { cta_location: location })}
+      className="inline-flex items-center gap-2.5 rounded-full bg-brand-700 px-7 py-4 text-lg font-semibold text-white transition-colors hover:bg-brand-800"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+      Call {site.phone}
+    </a>
+  );
+}
+
 /**
  * Mobile-only bar pinned to the bottom. Paid traffic is overwhelmingly mobile, and on a
  * long page the hero call to action scrolls away within one swipe.

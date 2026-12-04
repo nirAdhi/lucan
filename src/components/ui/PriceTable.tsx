@@ -3,15 +3,16 @@ import type { PriceGroup, PriceItem } from "@/content/pricing";
 /**
  * Price tables (PRD s44).
  *
- * Wrapped in an overflow-x container so a long price row never forces the page body to
- * scroll sideways on a phone.
+ * On a phone a long price ("From 150 per arch or 250 both arches") wraps under itself
+ * instead of squeezing the treatment name into a sliver or pushing the price off the edge.
+ * The overflow-x container stays as a last resort.
  */
 export function PriceTable({ items, caption }: { items: PriceItem[]; caption?: string }) {
   if (items.length === 0) return null;
 
   return (
     <div className="overflow-x-auto rounded-[var(--radius-card)] border border-ink-200">
-      <table className="w-full min-w-[22rem] border-collapse text-left text-sm">
+      <table className="w-full border-collapse text-left text-sm">
         {caption ? (
           <caption className="border-b border-ink-200 bg-ink-50 px-5 py-3 text-left text-base font-semibold text-ink-800">
             {caption}
@@ -32,7 +33,7 @@ export function PriceTable({ items, caption }: { items: PriceItem[]; caption?: s
                   <span className="mt-0.5 block text-xs font-normal text-ink-400">{item.note}</span>
                 ) : null}
               </th>
-              <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold text-brand-800">
+              <td className="max-w-[9.5rem] px-5 py-3.5 text-right sm:max-w-none sm:whitespace-nowrap font-semibold text-brand-800">
                 {item.price}
               </td>
             </tr>

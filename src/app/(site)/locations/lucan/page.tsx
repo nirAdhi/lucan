@@ -58,7 +58,7 @@ export default async function LucanLocationPage() {
       <PageHero
         eyebrow="Lucan, Co. Dublin"
         title="Your dentist in Lucan Village"
-        intro={`${site.name} is in the centre of Lucan Village, ${site.address.landmark.toLowerCase()}. Open Monday to Friday, 9am to 5:30pm, with some Saturdays by appointment.`}
+        intro={`${site.name} is in the centre of Lucan Village, ${site.address.landmark.charAt(0).toLowerCase() + site.address.landmark.slice(1)}. Open Monday to Friday, 9am to 5:30pm, with some Saturdays by appointment.`}
         trail={trail}
         actions={
           <>
@@ -169,7 +169,8 @@ export default async function LucanLocationPage() {
 
       <BookingCta location="location-footer" />
 
-      <JsonLd data={[practiceSchema(forSchema(rating)), faqSchema(homepageFaqs), breadcrumbSchema(trail)]} />
+      {/* The practice (Dentist) schema is emitted once, by the site layout. */}
+      <JsonLd data={[faqSchema(homepageFaqs), breadcrumbSchema(trail)]} />
     </>
   );
 }

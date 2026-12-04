@@ -6,6 +6,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { Container, JsonLd, Section } from "@/components/ui/Layout";
 import { PageHero } from "@/components/sections/Hero";
 import { EmailOff } from "@/components/ui/EmailOff";
+import { CookieSettingsButton } from "@/components/analytics/Analytics";
 
 /**
  * Privacy and cookie notice (PRD s72).
@@ -38,14 +39,11 @@ export default function PrivacyPage() {
 
       <Section>
         <Container width="narrow">
-          <div className="rounded-[var(--radius-card)] border border-sand-300 bg-sand-50 p-5 text-sm leading-relaxed text-ink-700">
-            <strong className="text-ink-900">Draft for practice review.</strong> This notice
-            describes what the website itself does with information. It must be reviewed and
-            completed by the practice - including retention periods, processors and how patient
-            clinical records are handled - before the site goes live.
-          </div>
-
-          <div className="prose-ldic mt-8 text-ink-600">
+          {/* TODO(practice sign-off): this notice describes what the website does. The
+              practice still has to confirm the retention periods, name its processors and
+              cover how clinical records are handled. A "draft" banner used to say so on the
+              page itself; it was removed for launch because patients were reading it. */}
+          <div className="prose-ldic text-ink-600">
             <h2>Who is responsible</h2>
             <p>
               {site.name}, {site.address.street}, {site.address.locality}, {site.address.region},
@@ -90,6 +88,18 @@ export default function PrivacyPage() {
               site is used - which pages are read, and whether visits lead to appointment
               requests. IP addresses are anonymised. If you decline, no analytics is loaded at
               all, and your choice is remembered in your browser.
+            </p>
+            <p>
+              You can change your mind at any time: <CookieSettingsButton />
+            </p>
+            <p>
+              The practice also keeps its own count of visits: which pages are viewed, roughly
+              where visitors came from, whether on a phone or a computer, and how many go on to
+              request an appointment. This uses no cookies and stores nothing on your device.
+              No IP address is kept and nothing in the count can identify you; the same browser
+              is counted as one visitor for a single day and cannot be recognised the next. If
+              your browser sends a &ldquo;Do Not Track&rdquo; or Global Privacy Control signal,
+              your visit is not counted. The figures are deleted after 13 months.
             </p>
             <p>
               Separately, the site stores the campaign information described above in your

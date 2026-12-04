@@ -7,7 +7,9 @@ import type { NextAuthConfig } from "next-auth";
  * else (API route, Server Actions, Server Components - all Node runtime).
  */
 export const authConfig: NextAuthConfig = {
-  session: { strategy: "jwt" },
+  // Eight hours: a working day. The default is 30 days, which is a long time for a cookie
+  // left on a shared reception PC to stay valid.
+  session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
   pages: { signIn: "/admin/login" },
   // Self-hosted behind an unknown/no reverse proxy - without this Auth.js v5 rejects
   // requests whose Host header it doesn't recognise ("UntrustedHost").

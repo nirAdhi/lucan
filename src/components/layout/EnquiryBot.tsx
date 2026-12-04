@@ -327,7 +327,8 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
         }}
         aria-expanded={open}
         aria-controls="enquiry-panel"
-        aria-label={open ? "Close enquiry menu" : "Open enquiry menu"}
+        // The badge's "1" is visible inside this button, so the spoken name includes it.
+        aria-label={open ? "Close enquiry menu" : badge ? "1 new message. Open enquiry menu" : "Open enquiry menu"}
         className="relative flex items-center rounded-full"
       >
         {badge ? (

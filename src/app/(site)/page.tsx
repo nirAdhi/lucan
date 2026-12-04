@@ -245,7 +245,7 @@ export default async function HomePage() {
             <SectionHeading
               eyebrow="Our team"
               title="The dentists who will treat you"
-              intro="A periodontist, an oral surgeon and two general and cosmetic dentists."
+              intro="A periodontist, an oral surgeon, and general and cosmetic dentists for everyday care."
             />
             <Link href="/our-team" className="text-sm font-semibold text-brand-700 hover:underline">
               Meet the team &rarr;

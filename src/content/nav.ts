@@ -111,7 +111,9 @@ export const navGroups: NavGroup[] = [
     links: [
       { label: "The practice", href: "/about", note: "Who we are and how we work" },
       { label: "Our team", href: "/our-team", note: "The dentists who will treat you" },
-      { label: "Patient stories", href: "/patient-stories", note: "In patients' own words" },
+      // Add back once the first consented story is published in the admin - the page is
+      // an empty placeholder until then:
+      // { label: "Patient stories", href: "/patient-stories", note: "In patients' own words" },
       { label: "Blog", href: "/blog", note: "Advice from the practice" },
     ],
   },

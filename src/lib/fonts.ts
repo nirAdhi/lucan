@@ -9,7 +9,7 @@ import localFont from "next/font/local";
  */
 export const displayFont = localFont({
   src: "../fonts/newsreader-variable.woff2",
-  weight: "300 600",
+  weight: "400 600",
   style: "normal",
   display: "swap",
   variable: "--font-display-face",
@@ -23,7 +23,7 @@ export const displayFont = localFont({
  */
 export const accentFont = localFont({
   src: "../fonts/newsreader-italic-variable.woff2",
-  weight: "300 600",
+  weight: "400 600",
   style: "italic",
   display: "swap",
   variable: "--font-accent-face",

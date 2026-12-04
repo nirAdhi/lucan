@@ -159,14 +159,12 @@ export function SiteHeader() {
                     {href ? (
                       <Link
                         href={href}
-                        className={`-mx-2 block rounded-lg px-2 py-1.5 text-[0.92rem] transition-colors hover:bg-brand-50 hover:text-brand-800 ${
-                          service.page ? "font-semibold text-ink-900" : "text-ink-700"
-                        }`}
+                        className="-mx-2 block rounded-lg px-2 py-1.5 text-[0.92rem] text-ink-800 transition-colors hover:bg-brand-50 hover:text-brand-800"
                       >
                         {service.label}
                       </Link>
                     ) : (
-                      <span className="block py-1.5 text-[0.92rem] text-ink-500">{service.label}</span>
+                      <span className="block py-1.5 text-[0.92rem] text-ink-800">{service.label}</span>
                     )}
                   </li>
                 );
@@ -194,9 +192,6 @@ export function SiteHeader() {
         <Link href="/treatments" className="font-semibold text-brand-700 hover:underline">
           Treatment guides, with prices <span aria-hidden="true">&rarr;</span>
         </Link>
-        <span className="text-ink-500">
-          Bold opens a treatment guide. The rest open the price list.
-        </span>
         <span className="text-ink-600">
           In pain today?{" "}
           <Link href={cta.emergency.href} className="font-semibold text-urgent-700 hover:underline">
@@ -397,14 +392,12 @@ export function SiteHeader() {
                           {href ? (
                             <Link
                               href={href}
-                              className={`block rounded-xl px-3 py-2 transition-colors hover:bg-ink-50 ${
-                                service.page ? "font-medium text-ink-800" : "text-sm text-ink-600"
-                              }`}
+                              className="block rounded-xl px-3 py-2 text-ink-800 transition-colors hover:bg-ink-50"
                             >
                               {service.label}
                             </Link>
                           ) : (
-                            <span className="block px-3 py-2 text-sm text-ink-500">{service.label}</span>
+                            <span className="block px-3 py-2 text-ink-800">{service.label}</span>
                           )}
                         </li>
                       );

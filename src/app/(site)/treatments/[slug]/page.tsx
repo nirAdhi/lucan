@@ -49,6 +49,22 @@ export async function generateMetadata({
   });
 }
 
+/** Brand names keep their capital when a treatment name is used mid-sentence. */
+const KEEP_CAPITAL = new Set(["Invisalign"]);
+
+/** "Invisalign & Clear Aligners" -> "Invisalign & clear aligners". */
+function inSentence(name: string): string {
+  return name
+    .split(" ")
+    .map((word) => (KEEP_CAPITAL.has(word) ? word : word.toLowerCase()))
+    .join(" ");
+}
+
+/** "an implant consultation", "a root canal assessment". */
+function withArticle(phrase: string): string {
+  return `${/^[aeiou]/i.test(phrase) ? "an" : "a"} ${phrase}`;
+}
+
 export default async function TreatmentPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const treatment = getTreatment(slug);
@@ -86,7 +102,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
               size="lg"
               variant={treatment.category === "Urgent" ? "urgent" : "primary"}
             >
-              Book {treatment.bookingReason.toLowerCase()}
+              Book {withArticle(treatment.bookingReason.toLowerCase())}
             </TrackedCta>
             <TrackedCta
               href={cta.call.href}
@@ -118,7 +134,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
                 href={`/pricing#${treatment.priceGroup}`}
                 className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline"
               >
-                All {treatment.name.toLowerCase()} prices &rarr;
+                All {inSentence(treatment.name)} prices &rarr;
               </Link>
             </Card>
           ) : null
@@ -130,7 +146,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
         <Container width="wide">
           <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
             <div>
-              <h2 className="text-2xl">What is {treatment.name.toLowerCase()}?</h2>
+              <h2 className="text-2xl">About {inSentence(treatment.name)}</h2>
               <div className="mt-4 space-y-4 text-[1.05rem] leading-relaxed text-ink-600">
                 {treatment.whatIsIt.map((paragraph) => (
                   <p key={paragraph.slice(0, 32)}>{paragraph}</p>
@@ -156,7 +172,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
       {/* Benefits (PRD s9). */}
       <Section tone="tint">
         <Container width="wide">
-          <SectionHeading eyebrow="Benefits" title={`Why patients choose ${treatment.name.toLowerCase()}`} />
+          <SectionHeading eyebrow="Benefits" title={`Why patients choose ${inSentence(treatment.name)}`} />
           <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {treatment.benefits.map((benefit) => (
               <li key={benefit.title} className="border-t border-ink-200 pt-5">
@@ -219,7 +235,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
           <Container width="wide">
             <SectionHeading
               eyebrow="Your dentist"
-              title={`Who carries out ${treatment.name.toLowerCase()}`}
+              title={`Who carries out ${inSentence(treatment.name)}`}
             />
             <ul className="mt-8 grid gap-5 lg:grid-cols-2">
               {clinicians.map((member) => (
@@ -330,7 +346,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
       ) : null}
 
       <BookingCta
-        title={`Book a ${treatment.bookingReason.toLowerCase()}`}
+        title={`Book ${withArticle(treatment.bookingReason.toLowerCase())}`}
         body="Request an appointment online at any time and the practice will confirm it with you, or phone during opening hours."
         location="treatment-footer"
         treatment={treatment.slug}

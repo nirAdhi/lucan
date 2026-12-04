@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { signOut } from "@/auth";
+import { requireAdminPage } from "@/lib/admin";
 
 async function signOutAction() {
   "use server";
   await signOut({ redirectTo: "/admin/login" });
 }
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
+export default async function DashboardLayout({ children }: { children: ReactNode }) {
+  // Middleware checks the cookie exists; this checks it was issued under the current
+  // password, so changing the password signs everyone out.
+  await requireAdminPage();
+
   return (
     <div className="min-h-dvh bg-ink-50">
       <header className="border-b border-ink-200 bg-white">
@@ -27,6 +32,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </Link>
             <Link href="/admin/testimonials" className="hover:text-brand-700">
               Testimonials
+            </Link>
+            <Link href="/admin/analytics" className="hover:text-brand-700">
+              Analytics
             </Link>
             <Link href="/admin/settings" className="hover:text-brand-700">
               Settings

@@ -88,21 +88,10 @@ function withCsp(request: NextRequest, response: NextResponse, nonce: string): N
  * Redirects run before routing, so an old WordPress URL is redirected before Next has a
  * chance to 404 it.
  */
-export default auth((request) => {
-  const { pathname } = request.nextUrl;
+function publicRoute(request: NextRequest): NextResponse {
   const nonce = crypto.randomUUID().replace(/-/g, "");
 
-  const next = () =>
-    NextResponse.next({ request: { headers: request.headers } });
-
-  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
-    if (!request.auth) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
-    }
-    return withCsp(request, next(), nonce);
-  }
-
-  const rule = findRedirect(pathname);
+  const rule = findRedirect(request.nextUrl.pathname);
   if (rule) {
     const url = request.nextUrl.clone();
     url.pathname = rule.to;
@@ -110,8 +99,30 @@ export default auth((request) => {
     return NextResponse.redirect(url, rule.status);
   }
 
-  return withCsp(request, next(), nonce);
+  return withCsp(request, NextResponse.next({ request: { headers: request.headers } }), nonce);
+}
+
+const adminRoute = auth((request) => {
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+
+  if (request.nextUrl.pathname !== "/admin/login" && !request.auth) {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+  return withCsp(request, NextResponse.next({ request: { headers: request.headers } }), nonce);
 });
+
+/**
+ * Auth.js runs for /admin only. It used to wrap every request, which meant every anonymous
+ * visitor to the public site was handed two Auth.js cookies (a CSRF token and a callback
+ * URL) they had no use for - cookies the cookie notice did not mention, and which also
+ * stop a CDN caching the page.
+ */
+export default function middleware(request: NextRequest, event: Parameters<typeof adminRoute>[1]) {
+  if (request.nextUrl.pathname.startsWith("/admin")) {
+    return (adminRoute as unknown as (req: NextRequest, ev: typeof event) => Promise<Response> | Response)(request, event);
+  }
+  return publicRoute(request);
+}
 
 export const config = {
   /**

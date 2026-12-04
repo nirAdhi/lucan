@@ -151,7 +151,14 @@ export default async function NewPatientsPage() {
                 </LinkButton>
               </div>
             </div>
-            <PriceTable items={firstVisitPrices} caption="First appointment prices" />
+            <PriceTable
+              // In the full list this row sits under "Children's treatments"; on its own it
+              // needs saying.
+              items={firstVisitPrices.map((price) =>
+                price.slug === "child-exam" ? { ...price, name: "Child's exam" } : price,
+              )}
+              caption="First appointment prices"
+            />
           </div>
         </Container>
       </Section>

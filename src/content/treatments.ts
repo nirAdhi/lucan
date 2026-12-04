@@ -1005,7 +1005,7 @@ export const treatments: Treatment[] = [
   {
     slug: "emergency-dentistry",
     name: "Emergency Dentistry",
-    h1: "Emergency dentist in Lucan",
+    h1: "Emergency dental treatment in Lucan",
     category: "Urgent",
     summary:
       "Same-practice help for dental pain, swelling, broken teeth and lost crowns, with emergency appointments at €100.",

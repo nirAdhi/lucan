@@ -5,11 +5,12 @@ import { getPost, publishedPosts } from "@/content/posts";
 import { getTreatments } from "@/content/treatments";
 import { getTeamMember } from "@/content/team";
 import { buildMetadata, crumbs } from "@/lib/seo";
-import { articleSchema, breadcrumbSchema } from "@/lib/schema";
+import { articleSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { initials } from "@/lib/initials";
 import { Card, Container, JsonLd, Section } from "@/components/ui/Layout";
 import { PageHero } from "@/components/sections/Hero";
 import { BookingCta } from "@/components/sections/BookingCta";
+import { FaqList } from "@/components/ui/Faq";
 
 export function generateStaticParams() {
   return publishedPosts.map((post) => ({ slug: post.slug }));
@@ -93,6 +94,54 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <article className="prose-ldic mt-8 text-[1.05rem] text-ink-600">
             {post.body.map((block, i) => {
               if (block.type === "h2") return <h2 key={i}>{block.text}</h2>;
+              if (block.type === "h3") return <h3 key={i}>{block.text}</h3>;
+              if (block.type === "lead") {
+                return (
+                  <p key={i} className="!mb-0 font-semibold text-ink-900">
+                    {block.text}
+                  </p>
+                );
+              }
+              if (block.type === "table") {
+                // Scrolls sideways inside its own box on a phone, so the page never does.
+                return (
+                  <div
+                    key={i}
+                    className="my-6 overflow-x-auto rounded-[var(--radius-card)] border border-ink-200"
+                  >
+                    <table
+                      className={`w-full border-collapse text-left text-[0.92rem] leading-snug ${
+                        block.head.length > 2 ? "min-w-[40rem]" : ""
+                      }`}
+                    >
+                      <caption className="sr-only">{block.caption}</caption>
+                      <thead>
+                        <tr className="bg-brand-800 text-white">
+                          {block.head.map((cell) => (
+                            <th key={cell} scope="col" className="px-4 py-3 font-semibold">
+                              {cell}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-ink-100 bg-white">
+                        {block.rows.map((row) => (
+                          <tr key={row[0]} className="align-top">
+                            <th scope="row" className="bg-ink-50 px-4 py-3 font-semibold text-ink-900">
+                              {row[0]}
+                            </th>
+                            {row.slice(1).map((cell, column) => (
+                              <td key={column} className="px-4 py-3 text-ink-700">
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              }
               if (block.type === "ul") {
                 return (
                   <ul key={i}>
@@ -105,6 +154,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               return <p key={i}>{block.text}</p>;
             })}
           </article>
+
+          {post.faqs && post.faqs.length > 0 ? (
+            <div className="mt-12">
+              <h2 className="text-2xl">Frequently asked questions</h2>
+              <div className="mt-4">
+                <FaqList faqs={post.faqs} />
+              </div>
+            </div>
+          ) : null}
 
           {author ? (
             <aside
@@ -194,7 +252,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <BookingCta location="blog-post-footer" />
 
-      <JsonLd data={[articleSchema(post, author), breadcrumbSchema(trail)]} />
+      <JsonLd
+        data={[
+          articleSchema(post, author),
+          breadcrumbSchema(trail),
+          ...(post.faqs && post.faqs.length > 0 ? [faqSchema(post.faqs)] : []),
+        ]}
+      />
     </>
   );
 }

@@ -4,7 +4,7 @@ import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
-import { saveUploadedPhoto } from "@/lib/upload";
+import { deleteUploadedPhoto, saveUploadedPhoto } from "@/lib/upload";
 
 /** Splits a textarea's lines into a clean string array - the convention every
  * multi-line field (bio, specialities, languages) uses on this form. */
@@ -97,6 +97,7 @@ export async function createDentist(formData: FormData): Promise<void> {
 export async function updateDentist(id: string, formData: FormData): Promise<void> {
   await requireAdmin();
   const { removePhoto, photoUrl, ...fields } = await readFields(formData, id);
+  const previous = await prisma.dentist.findUnique({ where: { id }, select: { photoUrl: true } });
 
   await prisma.dentist.update({
     where: { id },
@@ -107,13 +108,17 @@ export async function updateDentist(id: string, formData: FormData): Promise<voi
     },
   });
 
+  // The old file goes once the record no longer points at it.
+  if (photoUrl || removePhoto) await deleteUploadedPhoto(previous?.photoUrl);
+
   revalidateTag("dentists");
   redirect("/admin/dentists");
 }
 
 export async function deleteDentist(id: string): Promise<void> {
   await requireAdmin();
-  await prisma.dentist.delete({ where: { id } });
+  const removed = await prisma.dentist.delete({ where: { id } });
+  await deleteUploadedPhoto(removed.photoUrl);
   revalidateTag("dentists");
   redirect("/admin/dentists");
 }
