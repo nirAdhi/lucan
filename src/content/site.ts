@@ -134,7 +134,7 @@ export const site = {
   practiceVideo: {
     src: "https://res.cloudinary.com/dsiratycd/video/upload/f_auto:video,q_auto,w_1280,c_limit/v1796393167/Lucan_Dental_Website_Short_f4hm6q.mp4" as string,
     poster:
-      "https://res.cloudinary.com/dsiratycd/video/upload/so_3,f_auto,q_auto,w_1280,c_limit/v1796393167/Lucan_Dental_Website_Short_f4hm6q.jpg" as string,
+      "https://res.cloudinary.com/dsiratycd/video/upload/so_3,f_auto,q_auto,w_960,c_limit/v1796393167/Lucan_Dental_Website_Short_f4hm6q.jpg" as string,
     title: "A short film from the practice",
     seconds: 24,
   },
