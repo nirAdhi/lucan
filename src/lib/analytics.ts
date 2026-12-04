@@ -2,17 +2,17 @@
  * Conversion tracking (PRD s39, s40, s41).
  *
  * The funnel this measures is the one in PRD s3: treatment view -> book click -> booking
- * started -> booking completed. `booking_completed` is the event Google Ads should optimise
- * against (PRD s41), not `book_click`.
+ * started -> booking completed. `booking_completed` and `lead_created` are the events
+ * Google Ads optimises against (PRD s41), not `book_click`.
  *
- * Nothing is sent unless NEXT_PUBLIC_GA4_ID is configured, so a dev or preview build is
- * silent by default. Analytics loading is also gated on cookie consent (PRD s72) - see
- * components/analytics/Analytics.tsx.
+ * The IDs come from /admin/settings (content/settings.ts), not from the environment, so
+ * the practice can switch on tracking - or move to a new ad account - without a deploy.
+ * components/analytics/Analytics.tsx loads gtag.js with those IDs, and only after the
+ * visitor accepts the cookie banner (PRD s72). Until then `window.gtag` does not exist and
+ * every call here is a no-op, which is the whole consent story in one line.
  */
 
-export const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID ?? "";
-
-export const analyticsEnabled = GA4_ID.length > 0;
+import { sendHit } from "@/lib/beacon";
 
 /** The GA4 event names from PRD s40. Keeping them in a union stops silent typos. */
 export type AnalyticsEvent =
@@ -25,33 +25,47 @@ export type AnalyticsEvent =
   | "treatment_view"
   | "location_view";
 
+/**
+ * Events that count as a Google Ads conversion. Deliberately the two that mean a real
+ * enquiry reached the practice - optimising for `book_click` buys clicks, not patients.
+ */
+const CONVERSION_EVENTS: ReadonlySet<AnalyticsEvent> = new Set(["lead_created", "booking_completed"]);
+
 type Params = Record<string, string | number | boolean | undefined>;
 
 declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    /** "AW-xxx/label", set by Analytics.tsx once consent is granted. Empty = not configured. */
+    __ldicAdsSendTo?: string;
   }
 }
 
 /**
- * Fire a conversion event. Safe to call from anywhere: no-ops on the server, when GA4 is
- * not configured, and when consent has not been given (gtag is simply absent).
+ * Fire an event. Safe to call from anywhere: no-ops on the server and whenever gtag has not
+ * been set up (analytics not configured, or consent not given). Analytics.tsx defines
+ * `window.gtag` as a queue the moment consent is granted, so calls made before gtag.js has
+ * finished downloading are not lost.
  */
 export function track(event: AnalyticsEvent, params: Params = {}): void {
-  if (typeof window === "undefined" || !analyticsEnabled) return;
+  if (typeof window === "undefined") return;
+
+  // The practice's own counter (/admin/analytics) gets every event, consent or not: it
+  // stores nothing on the device and nothing identifying. Google only gets it below,
+  // and only once the visitor has accepted the banner.
+  sendHit(event, typeof params.cta_location === "string" ? params.cta_location : undefined);
+
+  if (typeof window.gtag !== "function") return;
 
   const clean: Params = {};
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined) clean[key] = value;
   }
 
-  if (typeof window.gtag === "function") {
-    window.gtag("event", event, clean);
-    return;
-  }
+  window.gtag("event", event, clean);
 
-  // gtag.js may not have executed yet; the dataLayer queue survives until it does.
-  window.dataLayer = window.dataLayer ?? [];
-  window.dataLayer.push({ event, ...clean });
+  if (CONVERSION_EVENTS.has(event) && window.__ldicAdsSendTo) {
+    window.gtag("event", "conversion", { send_to: window.__ldicAdsSendTo });
+  }
 }

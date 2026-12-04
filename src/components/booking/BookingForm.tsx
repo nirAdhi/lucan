@@ -126,7 +126,7 @@ export function BookingForm({ team }: { team: Pick<TeamMember, "slug" | "name" |
         <h2 className="text-xl text-brand-900">Request received</h2>
         <p className="mt-3 leading-relaxed text-ink-600">
           Thank you. The practice will be in touch to confirm your appointment. Requests are
-          answered during opening hours, Monday to Friday, 9am to 5pm.
+          answered during opening hours, Monday to Friday, 9am to 5:30pm.
         </p>
         <p className="mt-4 leading-relaxed text-ink-600">
           If your problem is urgent, please phone{" "}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { bookingReasons } from "@/content/booking";
+import { clientIp, createLimiter } from "@/lib/requestGuard";
 
 /**
  * Appointment request intake (PRD s31, s35, s38).
@@ -24,30 +25,39 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 5;
 
 /**
- * Per-instance rate limit. Enough to stop a form-spam script; a multi-instance deployment
- * needs Redis (PRD s84 lists it) or the WAF rules from PRD s71.
+ * Per-instance rate limit, keyed on the address the proxy reports (lib/requestGuard.ts -
+ * not the first X-Forwarded-For value, which the caller chooses). Enough to stop a
+ * form-spam script; a multi-instance deployment needs Redis (PRD s84 lists it) or the WAF
+ * rules from PRD s71.
  */
-const hits = new Map<string, { count: number; resetAt: number }>();
+const limiter = createLimiter({ windowMs: RATE_LIMIT_WINDOW_MS, max: RATE_LIMIT_MAX });
 
-function rateLimited(key: string): boolean {
-  const now = Date.now();
-  const entry = hits.get(key);
+/** A real request is a few hundred bytes. Anything near this is not a patient. */
+const MAX_BODY_BYTES = 16 * 1024;
 
-  if (!entry || now > entry.resetAt) {
-    hits.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return false;
+/** The only attribution keys that are kept (lib/attribution.ts), each as a short string. */
+const ATTRIBUTION_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "gclid",
+  "fbclid",
+  "landing_page",
+  "referrer",
+  "captured_at",
+] as const;
+
+function cleanAttribution(value: unknown): Record<string, string> {
+  if (typeof value !== "object" || value === null) return {};
+  const source = value as Record<string, unknown>;
+  const kept: Record<string, string> = {};
+  for (const key of ATTRIBUTION_KEYS) {
+    const entry = source[key];
+    if (typeof entry === "string" && entry.trim()) kept[key] = entry.trim().slice(0, 300);
   }
-
-  entry.count += 1;
-  if (entry.count > RATE_LIMIT_MAX) return true;
-
-  // Opportunistic cleanup so the map cannot grow without bound.
-  if (hits.size > 5000) {
-    for (const [existingKey, value] of hits) {
-      if (now > value.resetAt) hits.delete(existingKey);
-    }
-  }
-  return false;
+  return kept;
 }
 
 function str(value: unknown): string {
@@ -66,19 +76,30 @@ function looksLikeEmail(value: string): boolean {
 }
 
 export async function POST(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for") ?? "";
-  const ip = forwarded.split(",")[0]?.trim() || "unknown";
-
-  if (rateLimited(ip)) {
+  if (limiter.hit(clientIp(request.headers))) {
     return NextResponse.json(
       { ok: false, error: "Too many requests. Please phone the practice on (01) 628 1500." },
       { status: 429 },
     );
   }
 
+  if (!(request.headers.get("content-type") ?? "").includes("application/json")) {
+    return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 415 });
+  }
+  // Checked twice: the declared length (cheap, before reading) and the real one.
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "Request too large." }, { status: 413 });
+  }
+
   let payload: Record<string, unknown>;
   try {
-    payload = (await request.json()) as Record<string, unknown>;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      return NextResponse.json({ ok: false, error: "Request too large." }, { status: 413 });
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error("not an object");
+    payload = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
@@ -123,10 +144,7 @@ export async function POST(request: Request) {
     consent: true,
     marketingConsent: payload.marketingConsent === true,
     // PRD s38: attribution travels with the enquiry.
-    attribution:
-      typeof payload.attribution === "object" && payload.attribution !== null
-        ? payload.attribution
-        : {},
+    attribution: cleanAttribution(payload.attribution),
     userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? "",
   };
 

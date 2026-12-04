@@ -32,30 +32,63 @@ export const site = {
   },
   // TODO(verify): replace with the practice's Google Business Profile coordinates.
   geo: { latitude: 53.3561, longitude: -6.4489 },
+  /**
+   * Neighbouring areas patients travel from. Feeds `areaServed` in the Dentist schema and
+   * the "patients from nearby" note on the contact page - the honest way to be found for
+   * "dentist near Clondalkin" without building a doorway page per town. Plain geography:
+   * every one of these borders Lucan or is a short drive away.
+   */
+  nearbyAreas: [
+    { name: "Lucan", county: "Co. Dublin" },
+    { name: "Adamstown", county: "Co. Dublin" },
+    { name: "Clondalkin", county: "Co. Dublin" },
+    { name: "Palmerstown", county: "Co. Dublin" },
+    // Across the Liffey, and across the county line - Kildare, not Dublin.
+    { name: "Leixlip", county: "Co. Kildare" },
+    { name: "Celbridge", county: "Co. Kildare" },
+    { name: "Newcastle", county: "Co. Dublin" },
+    { name: "Rathcoole", county: "Co. Dublin" },
+    { name: "Saggart", county: "Co. Dublin" },
+    { name: "Chapelizod", county: "Co. Dublin" },
+  ] as readonly { name: string; county: string }[],
+  /**
+   * Approximate drive times to the practice, shown in the "Easy to reach" section
+   * (components/sections/EasyToReach.tsx). Free-flowing traffic, rounded to the minute.
+   * TODO(verify): have the practice sanity-check these before the page takes paid traffic -
+   * a drive time is a claim a patient will test on the way to their first appointment.
+   */
+  driveTimes: [
+    { area: "Adamstown", minutes: 4 },
+    { area: "Leixlip", minutes: 5 },
+    { area: "Palmerstown", minutes: 7 },
+    { area: "Celbridge", minutes: 9 },
+    { area: "Castleknock", minutes: 11 },
+    { area: "Clondalkin", minutes: 12 },
+  ] as readonly { area: string; minutes: number }[],
   maps: {
     // Query-based embed/link needs no API key and stays correct if the pin moves.
     query: "Lucan Dental & Implantology Centre, Lucan Village, Co. Dublin",
   },
   hours: [
-    { label: "Monday", days: ["Monday"], opens: "09:00", closes: "17:00" },
-    { label: "Tuesday", days: ["Tuesday"], opens: "09:00", closes: "17:00" },
-    { label: "Wednesday", days: ["Wednesday"], opens: "09:00", closes: "17:00" },
-    { label: "Thursday", days: ["Thursday"], opens: "09:00", closes: "17:00" },
-    { label: "Friday", days: ["Friday"], opens: "09:00", closes: "17:00" },
+    { label: "Monday", days: ["Monday"], opens: "09:00", closes: "17:30" },
+    { label: "Tuesday", days: ["Tuesday"], opens: "09:00", closes: "17:30" },
+    { label: "Wednesday", days: ["Wednesday"], opens: "09:00", closes: "17:30" },
+    { label: "Thursday", days: ["Thursday"], opens: "09:00", closes: "17:30" },
+    { label: "Friday", days: ["Friday"], opens: "09:00", closes: "17:30" },
   ],
   hoursNote: "Some Saturdays by appointment only.",
   cancellationNote:
     "The practice asks for at least 24 hours' notice to reschedule an appointment.",
   social: {
     /**
-     * Feed the floating SocialRail and Organization `sameAs`. Each renders only when set.
+     * DEFAULTS ONLY. The live values are edited at /admin/settings and read through
+     * content/settings.ts, which falls back to these when a setting is blank. Change them
+     * there, not here - a value here needs a deploy, a value there is immediate.
      *
-     * TODO(verify): Facebook. The link on the live ldic.ie is
-     * `facebook.com/share/16spoFg...tid=wwXIfr` - a truncated share URL with a literal
-     * "..." in it, so it is broken there too. Needs the real page URL from the practice
-     * rather than a guess.
+     * Facebook is a stand-in page supplied by the practice for now (the link on the old
+     * ldic.ie was a truncated share URL). They will replace it in the admin later.
      */
-    facebook: "" as string,
+    facebook: "https://www.facebook.com/profile.php?id=61570811887252" as string,
     instagram: "https://www.instagram.com/lucandentalimplantologycentre" as string,
   },
   // TODO(verify): WhatsApp Business number in E.164 (e.g. "+353871234567"). The practice
@@ -67,6 +100,45 @@ export const site = {
   // GoogleRating fetches the live rating server-side from this - never a hardcoded number -
   // and renders nothing until it's set. Also needs a GOOGLE_PLACES_API_KEY env var.
   googlePlaceId: "" as string,
+  /**
+   * The practice's Google rating as last read by hand from its Google listing, shown while
+   * the live feed above is not connected (lib/googleRating.ts). It is the figure Google
+   * itself displays for the practice - read from the listing on 2026-12-01 - not an
+   * estimate. It goes stale as reviews arrive: update it in /admin/settings, or connect
+   * the Place ID and API key so it updates by itself. Set value to 0 to show no rating.
+   */
+  /**
+   * The clinic tour in the "Inside the practice" section on the homepage: photographs of
+   * the practice itself, one per stop, shown in this order (the way a patient walks in is
+   * the natural one: outside, reception, a surgery, the CT scanner). Empty until the
+   * practice supplies them: put the files in public/practice and list them here, e.g.
+   *   { src: "/practice/reception.jpg", alt: "The reception desk and waiting area",
+   *     label: "Reception", caption: "Where you check in. There is seating for..." }
+   * `label` names the stop; `caption` is one sentence over the picture. Both are optional.
+   * Landscape photos, about 1600px wide, under 300KB each. Captions state only what is
+   * true of the room shown. Never stock images - see components/sections/InsideThePractice.tsx.
+   */
+  practicePhotos: [] as { src: string; alt: string; label?: string; caption?: string }[],
+  /**
+   * The short film in the "Inside the practice" section (components/sections/PracticeVideo.tsx).
+   * Nothing is downloaded until a visitor presses play, so it does not slow the homepage.
+   * Same Cloudinary delivery as the hero below: a re-encoded, width-capped copy, never the
+   * master. `so_3` on the poster is the frame at 3s, the opening title card.
+   *
+   * NOT CLEARED FOR GO-LIVE. This file was supplied on 2026-12-04 as a stand-in "for now".
+   * It is not footage of the practice: after the title card it is treatment animations
+   * (veneers, bridge, root canal, braces) carrying a "Pardinas" watermark, i.e. another
+   * clinic's animations. Before the site goes live either the practice shows it holds a
+   * licence for them, or this is replaced with its own footage. Set src to "" to hide it.
+   */
+  practiceVideo: {
+    src: "https://res.cloudinary.com/dsiratycd/video/upload/f_auto:video,q_auto,w_1280,c_limit/v1796393167/Lucan_Dental_Website_Short_f4hm6q.mp4" as string,
+    poster:
+      "https://res.cloudinary.com/dsiratycd/video/upload/so_3,f_auto,q_auto,w_1280,c_limit/v1796393167/Lucan_Dental_Website_Short_f4hm6q.jpg" as string,
+    title: "A short film from the practice",
+    seconds: 24,
+  },
+  googleRatingSnapshot: { value: 4.8, count: 79 } as { value: number; count: number },
   /**
    * Homepage hero backdrop (components/sections/VideoHero.tsx).
    *

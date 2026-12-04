@@ -39,7 +39,7 @@ export default async function TeamPage() {
         <Container width="wide">
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {team.map((member) => (
-              <TeamCard key={member.slug} member={member} />
+              <TeamCard key={member.slug} member={member} headingLevel={2} />
             ))}
           </ul>
         </Container>

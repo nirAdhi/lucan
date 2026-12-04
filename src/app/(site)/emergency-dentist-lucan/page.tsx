@@ -24,7 +24,7 @@ const trail = crumbs({ name: "Emergency Dentist Lucan", path: "/emergency-dentis
 export const metadata: Metadata = buildMetadata({
   title: "Emergency Dentist in Lucan | Same-Day Dental Care | LDIC",
   description:
-    "Dental emergency in Lucan? Phone Lucan Dental & Implantology Centre on (01) 628 1500. Emergency appointments €100, Monday to Friday 9am to 5pm, Lucan Village.",
+    "Dental emergency in Lucan? Phone Lucan Dental & Implantology Centre on (01) 628 1500. Emergency appointments €100, Monday to Friday 9am to 5:30pm, Lucan Village.",
   path: "/emergency-dentist-lucan",
 });
 
@@ -113,7 +113,7 @@ export default async function EmergencyPage() {
               Opening hours
             </p>
             <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-700">
-              Monday to Friday, 9am to 5pm. {site.hoursNote}
+              Monday to Friday, 9am to 5:30pm. {site.hoursNote}
             </p>
             <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-700">
               Emergency appointment: <span className="font-semibold">€100</span>

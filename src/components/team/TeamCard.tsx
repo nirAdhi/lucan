@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cta } from "@/content/site";
@@ -20,7 +21,15 @@ import { track } from "@/lib/analytics";
  * Escape-to-close and inertness of the page behind it for free - all things a hand-rolled
  * div gets subtly wrong.
  */
-export function TeamCard({ member }: { member: TeamMember }) {
+export function TeamCard({
+  member,
+  headingLevel = 3,
+}: {
+  member: TeamMember;
+  /** 2 where the card sits directly under the page title (the team page), else 3. */
+  headingLevel?: 2 | 3;
+}) {
+  const Name = headingLevel === 2 ? "h2" : "h3";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -45,9 +54,9 @@ export function TeamCard({ member }: { member: TeamMember }) {
   return (
     <li className="group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-ink-200 bg-white shadow-[var(--shadow-soft)] transition-shadow duration-200 hover:shadow-[var(--shadow-lift)]">
       <div className="p-6 pb-5">
-        <h3 className="text-lg font-semibold text-ink-900 transition-colors group-hover:text-brand-700">
+        <Name className="text-lg font-semibold text-ink-900 transition-colors group-hover:text-brand-700">
           {member.name}
-        </h3>
+        </Name>
         <p className="mt-1 text-sm text-ink-500">
           {member.qualifications ? `${member.qualifications}, ` : ""}
           {member.role}
@@ -86,7 +95,7 @@ export function TeamCard({ member }: { member: TeamMember }) {
               event.preventDefault();
               openDialog();
             }}
-            className="shrink-0 rounded-full border border-ink-200 px-4 py-1.5 text-sm font-semibold text-ink-700 transition-colors group-hover:border-brand-300 group-hover:bg-brand-50 group-hover:text-brand-800"
+            className="shrink-0 rounded-full bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors group-hover:bg-brand-800"
           >
             <span className="absolute inset-0" aria-hidden="true" />
             Read bio
@@ -96,7 +105,9 @@ export function TeamCard({ member }: { member: TeamMember }) {
         </div>
       </div>
 
-      <Portrait member={member} className="mt-auto h-64 w-full object-cover object-top" />
+      {/* 4:5, the shape the portraits are saved in, so the whole photo shows - a fixed
+          height cropped everyone down to a face. */}
+      <Portrait member={member} className="mt-auto aspect-[4/5] w-full object-cover object-top" />
 
       <dialog
         ref={dialogRef}
@@ -197,13 +208,29 @@ export function TeamCard({ member }: { member: TeamMember }) {
 /** Portrait, falling back to a monogram until the practice uploads a photo in /admin. */
 function Portrait({ member, className }: { member: TeamMember; className: string }) {
   if (member.photo) {
+    const alt = `${member.name}, ${member.role} at Lucan Dental & Implantology Centre`;
+
+    // The portraits committed with the site (public/team) go through next/image: served
+    // as AVIF/WebP at the size the card is actually drawn, and only fetched as the card
+    // scrolls into view. Six 60KB JPEGs loading up front were a third of the homepage.
+    if (member.photo.startsWith("/team/")) {
+      return (
+        <Image
+          src={member.photo}
+          alt={alt}
+          width={800}
+          height={1000}
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+          className={`bg-ink-50 ${className}`}
+        />
+      );
+    }
+
+    // Photos uploaded in the admin are written after the build, so they are served as
+    // plain files; lib/upload.ts has already resized and re-encoded them.
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- practice-supplied, fixed display size
-      <img
-        src={member.photo}
-        alt={`${member.name}, ${member.role} at Lucan Dental & Implantology Centre`}
-        className={`bg-ink-50 ${className}`}
-      />
+      // eslint-disable-next-line @next/next/no-img-element -- runtime upload, see above
+      <img src={member.photo} alt={alt} loading="lazy" decoding="async" className={`bg-ink-50 ${className}`} />
     );
   }
 

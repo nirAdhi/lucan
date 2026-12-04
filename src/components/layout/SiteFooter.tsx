@@ -97,7 +97,7 @@ export function SiteFooter() {
             <dl className="mt-4 space-y-1.5 text-[0.95rem]">
               <div className="flex justify-between gap-4">
                 <dt>Monday &ndash; Friday</dt>
-                <dd className="text-white">9am &ndash; 5pm</dd>
+                <dd className="text-white">9am &ndash; 5:30pm</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt>Saturday</dt>

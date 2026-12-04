@@ -10,6 +10,7 @@
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { withDbFallback } from "@/lib/dbFallback";
 
 export type CaseStudy = {
   id: string;
@@ -41,7 +42,8 @@ const loadCaseStudies = unstable_cache(
 
 /** Consented, published case studies only - see the module doc above. */
 export async function getCaseStudies(): Promise<CaseStudy[]> {
-  return loadCaseStudies();
+  // No committed copy exists (these need patient consent), so an outage shows none.
+  return withDbFallback("Case studies", loadCaseStudies, () => []);
 }
 
 export async function getCaseStudiesForTreatment(treatmentSlug: string): Promise<CaseStudy[]> {

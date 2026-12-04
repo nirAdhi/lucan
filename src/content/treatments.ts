@@ -162,6 +162,11 @@ export const treatments: Treatment[] = [
           "Implant treatment is staged over months rather than weeks, because the implant needs to integrate with the bone before the final crown is fitted. You will be given a timescale for your case in your written plan.",
       },
       {
+        question: "Can I pay for implants in stages?",
+        answer:
+          "Yes. Implant treatment can often be paid in 2 to 3 instalments over the course of the treatment. Mastercard Instalments and short-term dental loans from An Post are other options - ask the practice which would suit your plan.",
+      },
+      {
         question: "Do I need a referral?",
         answer:
           "No. You can book a consultation directly. The practice also accepts referrals from other dentists for implant and periodontal treatment.",
@@ -1000,7 +1005,7 @@ export const treatments: Treatment[] = [
   {
     slug: "emergency-dentistry",
     name: "Emergency Dentistry",
-    h1: "Emergency dentist in Lucan",
+    h1: "Emergency dental treatment in Lucan",
     category: "Urgent",
     summary:
       "Same-practice help for dental pain, swelling, broken teeth and lost crowns, with emergency appointments at €100.",
@@ -1009,7 +1014,7 @@ export const treatments: Treatment[] = [
     seo: {
       title: "Emergency Dentist in Lucan | LDIC",
       description:
-        "Emergency dental care at Lucan Dental & Implantology Centre, Lucan Village. Emergency appointment €100. Phone (01) 628 1500. Open Monday to Friday, 9am to 5pm.",
+        "Emergency dental care at Lucan Dental & Implantology Centre, Lucan Village. Emergency appointment €100. Phone (01) 628 1500. Open Monday to Friday, 9am to 5:30pm.",
       focusKeyword: "emergency dentist Lucan",
     },
     whatIsIt: [
@@ -1059,7 +1064,7 @@ export const treatments: Treatment[] = [
       },
     ],
     timeline:
-      "Emergency appointments are within practice hours, Monday to Friday 9am to 5pm, with some Saturdays by appointment. If you are seriously unwell - difficulty breathing or swallowing, or a rapidly spreading facial swelling - go to a hospital emergency department rather than waiting for a dental appointment.",
+      "Emergency appointments are within practice hours, Monday to Friday 9am to 5:30pm, with some Saturdays by appointment. If you are seriously unwell - difficulty breathing or swallowing, or a rapidly spreading facial swelling - go to a hospital emergency department rather than waiting for a dental appointment.",
     technology: [
       "Small X-rays, OPG and CT imaging on site",
       "Emergency canal opening and pulp dressing",
@@ -1093,7 +1098,7 @@ export const treatments: Treatment[] = [
       {
         question: "What if it happens outside opening hours?",
         answer:
-          "The practice is open Monday to Friday, 9am to 5pm, with some Saturdays by appointment. Outside those hours, contact an out-of-hours emergency dental service, or go to a hospital emergency department if you have severe swelling, difficulty breathing or swallowing, or an injury from trauma.",
+          "The practice is open Monday to Friday, 9am to 5:30pm, with some Saturdays by appointment. Outside those hours, contact an out-of-hours emergency dental service, or go to a hospital emergency department if you have severe swelling, difficulty breathing or swallowing, or an injury from trauma.",
       },
     ],
     related: ["root-canal", "wisdom-teeth-removal", "dental-crowns"],

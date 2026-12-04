@@ -12,6 +12,7 @@
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { teamDefaults } from "@/content/teamDefaults";
 
 export type TeamMember = {
   slug: string;
@@ -71,13 +72,36 @@ const loadTeam = unstable_cache(
     const rows = await prisma.dentist.findMany({ orderBy: { order: "asc" } });
     return rows.map(fromRow);
   },
-  ["team"],
+  ["team-v2"],
   { tags: ["dentists"] },
 );
 
+/**
+ * When the database last failed to answer - same approach as content/settings.ts. A failed
+ * connection takes about four seconds to give up and the team is read on most pages, so
+ * after a failure the committed team (content/teamDefaults.ts) is served straight away and
+ * the database is tried again once a minute. On globalThis because in dev each route gets
+ * its own copy of this module.
+ */
+const RETRY_AFTER_MS = 60_000;
+const dbState = globalThis as unknown as { teamUnavailableSince?: number };
+
 /** Every dentist, in the order the admin has set. */
 export async function getTeam(): Promise<TeamMember[]> {
-  return loadTeam();
+  if (Date.now() - (dbState.teamUnavailableSince ?? 0) > RETRY_AFTER_MS) {
+    try {
+      const team = await loadTeam();
+      dbState.teamUnavailableSince = 0;
+      return team;
+    } catch (error) {
+      dbState.teamUnavailableSince = Date.now();
+      console.error(
+        "Team unavailable from the database, using the committed team for the next minute:",
+        error instanceof Error ? error.message.trim() : error,
+      );
+    }
+  }
+  return teamDefaults.map(fromRow);
 }
 
 export async function getTeamMember(slug: string): Promise<TeamMember | undefined> {

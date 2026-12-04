@@ -28,8 +28,17 @@ type RailItem = {
   icon: ReactNode;
 };
 
-export function SocialRail() {
-  const whatsappDigits = site.whatsapp.replace(/[^\d]/g, "");
+/** All three come from /admin/settings via content/settings.ts; blank hides the button. */
+export function SocialRail({
+  facebook,
+  instagram,
+  whatsapp,
+}: {
+  facebook: string;
+  instagram: string;
+  whatsapp: string;
+}) {
+  const whatsappDigits = whatsapp.replace(/[^\d]/g, "");
 
   const items = [
     whatsappDigits && {
@@ -38,7 +47,7 @@ export function SocialRail() {
       href: `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
         `Hi ${site.name}, I'd like to ask about an appointment.`,
       )}`,
-      className: "bg-[#25D366] hover:bg-[#1eb955]",
+      className: "rounded-2xl text-white bg-[#25D366] hover:bg-[#1eb955]",
       onClick: () => track("phone_click", { cta_location: "social-rail-whatsapp" }),
       icon: (
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={iconClass}>
@@ -46,23 +55,25 @@ export function SocialRail() {
         </svg>
       ),
     },
-    site.social.facebook && {
+    facebook && {
       key: "facebook",
       label: `${site.name} on Facebook`,
-      href: site.social.facebook,
-      className: "bg-[#1877F2] hover:bg-[#0f66d8]",
+      href: facebook,
+      // The current Facebook mark: a #0866FF disc with the "f" cut out of it and running
+      // off the bottom edge. The white tile behind it is what shows through as the "f".
+      className: "rounded-full bg-white text-[#0866FF] hover:text-[#0759e0]",
       icon: (
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={iconClass}>
-          <path d="M13.5 21.5v-8h2.7l.4-3.13h-3.1V8.37c0-.9.25-1.52 1.55-1.52h1.66V4.05a22.2 22.2 0 0 0-2.42-.12c-2.4 0-4.04 1.46-4.04 4.15v2.32H7.5v3.12h2.75v8h3.25Z" />
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-full w-full">
+          <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" />
         </svg>
       ),
     },
-    site.social.instagram && {
+    instagram && {
       key: "instagram",
       label: `${site.name} on Instagram`,
-      href: site.social.instagram,
+      href: instagram,
       className:
-        "bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fdf497_5%,#fd5949_45%,#d6249f_60%,#285AEB_90%)] hover:opacity-90",
+        "rounded-2xl text-white bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fdf497_5%,#fd5949_45%,#d6249f_60%,#285AEB_90%)] hover:opacity-90",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={iconClass}>
           <rect x="2.9" y="2.9" width="18.2" height="18.2" rx="5.2" stroke="currentColor" strokeWidth="1.9" />
@@ -85,7 +96,7 @@ export function SocialRail() {
           rel="noopener noreferrer"
           aria-label={item.label}
           onClick={item.onClick}
-          className={`flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-[var(--shadow-lift)] transition-transform duration-200 hover:scale-105 lg:h-12 lg:w-12 ${item.className}`}
+          className={`flex h-11 w-11 items-center justify-center overflow-hidden shadow-[var(--shadow-lift)] transition-transform duration-200 hover:scale-105 lg:h-12 lg:w-12 ${item.className}`}
         >
           {item.icon}
         </a>

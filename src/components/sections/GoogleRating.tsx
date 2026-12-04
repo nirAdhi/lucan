@@ -14,7 +14,7 @@ export async function GoogleRating({ inverted = false }: { inverted?: boolean })
         inverted ? "text-brand-100 hover:text-white" : "text-ink-600 hover:text-brand-800"
       }`}
     >
-      <StarIcon className={inverted ? "text-gold-400" : "text-gold-500"} />
+      <StarIcon className={"text-star"} />
       <span className="font-semibold">{rating.value.toFixed(1)}</span>
       <span>from {rating.count} Google reviews</span>
     </a>

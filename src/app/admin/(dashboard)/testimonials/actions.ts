@@ -18,7 +18,8 @@ function readFields(formData: FormData) {
     rating: Number.isFinite(rating) && rating >= 1 && rating <= 5 ? rating : null,
     consentConfirmed: formData.get("consentConfirmed") === "on",
     // Stored as a date, not just "true" - a consent record with no date is weak evidence.
-    consentRecordedAt: consentDate ? new Date(consentDate) : null,
+    consentRecordedAt:
+      consentDate && !Number.isNaN(new Date(consentDate).getTime()) ? new Date(consentDate) : null,
     order: Number(formData.get("order") ?? 0) || 0,
   };
 }

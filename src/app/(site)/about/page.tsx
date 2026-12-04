@@ -50,7 +50,7 @@ export default async function AboutPage() {
               <p>
                 Two things shape how treatment is delivered here. The first is that the clinical
                 team spans general dentistry and specialist-level training: a periodontist, an
-                oral surgeon and two general and cosmetic dentists, in one practice. Routine care
+                oral surgeon and general and cosmetic dentists, in one practice. Routine care
                 and complex implant cases are planned in the same building, using the same
                 records.
               </p>
@@ -74,7 +74,7 @@ export default async function AboutPage() {
               </p>
               <h2>Where we are</h2>
               <p>
-                The practice is in Lucan Village, {site.address.landmark.toLowerCase()},
+                The practice is in Lucan Village, {site.address.landmark.charAt(0).toLowerCase() + site.address.landmark.slice(1)},
                 convenient for Lucan, Adamstown, Palmerstown, Clondalkin, Newcastle, Celbridge
                 and Dublin West.{" "}
                 <Link href="/locations/lucan">Practice details, hours and directions</Link>.
@@ -102,7 +102,7 @@ export default async function AboutPage() {
                   <div>
                     <dt className="text-ink-400">Hours</dt>
                     <dd className="font-medium text-ink-800">
-                      Mon&ndash;Fri 9am&ndash;5pm. {site.hoursNote}
+                      Mon&ndash;Fri 9am&ndash;5:30pm. {site.hoursNote}
                     </dd>
                   </div>
                   <div>

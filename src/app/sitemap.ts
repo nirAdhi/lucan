@@ -3,6 +3,8 @@ import { indexableStaticRoutes } from "@/lib/routes";
 import { treatments } from "@/content/treatments";
 import { getTeam } from "@/content/team";
 import { publishedPosts } from "@/content/posts";
+import { patientStories } from "@/content/stories";
+import { getTestimonials } from "@/content/testimonials";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
@@ -23,7 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const team = await getTeam();
 
-  const pages: MetadataRoute.Sitemap = indexableStaticRoutes.map((route) => ({
+  // The patient stories page is noindex while it is empty (see that page), so it stays
+  // out of the sitemap for the same period.
+  const hasStories = patientStories.length > 0 || (await getTestimonials()).length > 0;
+
+  const pages: MetadataRoute.Sitemap = indexableStaticRoutes
+    .filter((route) => hasStories || route.path !== "/patient-stories")
+    .map((route) => ({
     url: absoluteUrl(route.path),
     lastModified: now,
     changeFrequency: route.changeFrequency,

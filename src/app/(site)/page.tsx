@@ -15,11 +15,16 @@ import { TreatmentCard } from "@/components/ui/Cards";
 import { TeamCard } from "@/components/team/TeamCard";
 import { FaqList } from "@/components/ui/Faq";
 import { PriceTable } from "@/components/ui/PriceTable";
-import { TrackedCta } from "@/components/analytics/TrackedCta";
-import { Accent } from "@/components/ui/Accent";
-import { GoogleRating } from "@/components/sections/GoogleRating";
+import { GoogleRatingCard } from "@/components/sections/GoogleRatingCard";
 import { GoogleReviews } from "@/components/sections/GoogleReviews";
 import { VideoHero } from "@/components/sections/VideoHero";
+import { InsideThePractice } from "@/components/sections/InsideThePractice";
+import {
+  HeroSlideBadge,
+  HeroSlideCopy,
+  HeroSlidesProvider,
+  type HeroSlide,
+} from "@/components/sections/HeroSlides";
 import { CaseStudiesGallery } from "@/components/sections/CaseStudiesGallery";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { BookingCta } from "@/components/sections/BookingCta";
@@ -35,9 +40,14 @@ export const metadata: Metadata = buildMetadata({
 const trustPoints = [
   { label: "Implantology", detail: "A practice built around implant and periodontal care" },
   { label: "On site", detail: "Digital X-rays, OPG and CT imaging" },
-  { label: "Mon–Fri", detail: "9am to 5pm, some Saturdays by appointment" },
+  { label: "Mon–Fri", detail: "9am to 5:30pm, some Saturdays by appointment" },
   { label: "PRSI", detail: "Exams and scale & polish, subject to eligibility" },
 ];
+
+/** "From \u20ac950" -> "from \u20ac950", for use mid-sentence. */
+function lower(price: string): string {
+  return price.charAt(0).toLowerCase() + price.slice(1);
+}
 
 export default async function HomePage() {
   const team = await getTeam();
@@ -50,46 +60,99 @@ export default async function HomePage() {
     "emergency-appointment",
   ]);
 
+  // Prices in the hero are read from the price list, never typed here, so the hero can
+  // not quote a figure the pricing page does not. A slide whose price is missing still
+  // shows, with a plain line in place of the figure.
+  const [implant, aligners, firstOrtho, whiteningHome, whiteningSurgery] = await getPrices([
+    "implant",
+    "clear-aligners",
+    "ortho-first-consultation",
+    "whitening-home",
+    "whitening-surgery",
+  ]).then((found) =>
+    ["implant", "clear-aligners", "ortho-first-consultation", "whitening-home", "whitening-surgery"].map(
+      (slug) => found.find((price) => price.slug === slug),
+    ),
+  );
+
+  const heroSlides: HeroSlide[] = [
+    {
+      key: "practice",
+      tab: "The practice",
+      eyebrow: "General, cosmetic & implant dentistry",
+      before: "Dentistry and implantology in the",
+      accent: "heart",
+      after: "of Lucan",
+      sub: "For adults and children, from a team that includes a periodontist and an oral surgeon.",
+      pill: "Open Monday to Friday, 9am to 5:30pm",
+      secondary: { href: cta.call.href, label: `Call ${site.phone}`, phone: true },
+      badge: { label: "On site", value: "CT imaging" },
+    },
+    {
+      key: "dental-implants",
+      tab: "Implants",
+      eyebrow: "Dental implants",
+      before: "Missing teeth, replaced with",
+      accent: "implants",
+      after: "",
+      sub: "Planned from a CT scan taken here, and placed by a team with postgraduate training in periodontology and oral surgery.",
+      pill: implant ? `Implants ${lower(implant.price)}` : "Planned with on-site CT imaging",
+      secondary: { href: "/treatments/dental-implants", label: "About implants" },
+      badge: { label: "On site", value: "CT imaging" },
+      treatment: "dental-implants",
+    },
+    {
+      key: "invisalign",
+      tab: "Clear aligners",
+      eyebrow: "Invisalign & clear aligners",
+      before: "Straighter teeth with",
+      accent: "clear",
+      after: "aligners",
+      sub: "Removable, near-invisible aligners, assessed and reviewed in Lucan Village throughout treatment.",
+      pill: aligners ? `Clear aligners ${lower(aligners.price)}` : "Assessed and reviewed in Lucan",
+      secondary: { href: "/treatments/invisalign", label: "About aligners" },
+      badge: firstOrtho
+        ? { label: "First consultation", value: firstOrtho.price }
+        : { label: "Fixed braces", value: "Also offered" },
+      treatment: "invisalign",
+    },
+    {
+      key: "teeth-whitening",
+      tab: "Whitening",
+      eyebrow: "Teeth whitening",
+      before: "Whiter teeth, at home or",
+      accent: "in the chair",
+      after: "",
+      sub: "A home kit with a tray made for your own teeth, or whitening carried out at the practice.",
+      pill:
+        whiteningHome && whiteningSurgery
+          ? `Home kit ${whiteningHome.price} \u00b7 in surgery ${whiteningSurgery.price}`
+          : "Home kits and in-surgery whitening",
+      secondary: { href: "/treatments/teeth-whitening", label: "About whitening" },
+      badge: whiteningHome
+        ? { label: "Home kit", value: whiteningHome.price }
+        : { label: "Whitening", value: "Two options" },
+      treatment: "teeth-whitening",
+    },
+  ];
+
   return (
     <>
       {/* Hero (PRD s6, s7): who, where, what, and the primary action, above the fold.
-          Deliberately spare - one headline, one paragraph, two actions. The "what a first
-          visit involves" detail that used to sit here lives on /new-patients, which the
-          hero links to rather than duplicating. */}
-      <VideoHero>
-        <p className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white backdrop-blur">
-          Lucan Village, Co. Dublin
-        </p>
-        <h1 className="hero-copy mt-6 text-4xl leading-[1.08] text-white sm:text-5xl lg:text-[3.75rem]">
-          Dentistry and implantology in the <Accent>heart</Accent> of Lucan
-        </h1>
-        {/* Full-strength white, not white/80: the paragraph is the smallest text on the
-            video and needs every bit of contrast it can get without a panel. */}
-        <p className="hero-copy mt-7 max-w-xl text-lg leading-relaxed text-white">
-          General, cosmetic and implant dentistry for adults and children, from a team
-          that includes a periodontist and an oral surgeon.
-        </p>
-
-        <div className="mt-9 flex flex-wrap gap-3">
-          <TrackedCta href={cta.book.href} event="book_click" location="home-hero" variant="gold" size="lg">
-            {cta.book.label}
-          </TrackedCta>
-          <TrackedCta
-            href={cta.call.href}
-            event="phone_click"
-            location="home-hero"
-            variant="ghost"
-            size="lg"
-            className="border border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/20"
-          >
-            {site.phone}
-          </TrackedCta>
-        </div>
-
-        <div className="mt-8">
-          <GoogleRating inverted />
-        </div>
-      </VideoHero>
+          Copy on paper to the left, the practice footage in an arched window on the right. The copy
+          rotates: the practice first (that slide is the <h1>), then the three treatments
+          most people arrive looking for, each with its price. See HeroSlides.tsx. */}
+      <HeroSlidesProvider count={heroSlides.length}>
+        <VideoHero
+          badge={<HeroSlideBadge badges={heroSlides.map((slide) => slide.badge)} />}
+          floating={<GoogleRatingCard />}
+        >
+          <HeroSlideCopy
+            slides={heroSlides}
+            book={cta.book}
+          />
+        </VideoHero>
+      </HeroSlidesProvider>
 
       {/* Trust strip - factual practice attributes only, as one quiet line rather than four
           cards. The same facts are expanded in "Why patients choose the practice" below;
@@ -107,6 +170,9 @@ export default async function HomePage() {
           </ul>
         </Container>
       </div>
+
+      {/* What the place is like, before what it treats. */}
+      <InsideThePractice />
 
       {/* Key treatments (PRD s7) - each links to its own landing page (PRD s8). */}
       <Section tone="tint">
@@ -179,7 +245,7 @@ export default async function HomePage() {
             <SectionHeading
               eyebrow="Our team"
               title="The dentists who will treat you"
-              intro="A periodontist, an oral surgeon and two general and cosmetic dentists."
+              intro="A periodontist, an oral surgeon, and general and cosmetic dentists for everyday care."
             />
             <Link href="/our-team" className="text-sm font-semibold text-brand-700 hover:underline">
               Meet the team &rarr;

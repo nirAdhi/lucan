@@ -29,6 +29,13 @@ const nextConfig: NextConfig = {
    * makes metadata blocking for all of them.
    */
   htmlLimitedBots: /.*/,
+  experimental: {
+    serverActions: {
+      // Photo uploads in the admin are Server Actions. The default body limit is 1MB,
+      // which silently rejected most phone photos; lib/upload.ts enforces 8MB itself.
+      bodySizeLimit: "10mb",
+    },
+  },
   async headers() {
     const isProd = process.env.NODE_ENV === "production";
 
@@ -53,7 +60,11 @@ const nextConfig: NextConfig = {
             ? [
                 {
                   key: "Strict-Transport-Security",
-                  value: "max-age=63072000; includeSubDomains; preload",
+                  // This host only. "includeSubDomains; preload" would force HTTPS on
+                  // every ldic.ie subdomain (webmail, a booking portal) for two years and
+                  // cannot be undone quickly - add them only once every subdomain is
+                  // known to serve HTTPS.
+                  value: "max-age=63072000",
                 },
               ]
             : []),

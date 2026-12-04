@@ -5,5 +5,5 @@ import type { ReactNode } from "react";
  * e.g. `in the <Accent>heart</Accent> of Lucan`. Sparing by design - see lib/fonts.ts.
  */
 export function Accent({ children }: { children: ReactNode }) {
-  return <em className="font-accent italic">{children}</em>;
+  return <em className="font-accent font-normal italic">{children}</em>;
 }

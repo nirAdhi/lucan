@@ -54,7 +54,7 @@ export default async function BookPage() {
                 <h2 className="text-lg">Rather phone?</h2>
                 <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-500">
                   Reception can book you in directly during opening hours, Monday to Friday, 9am
-                  to 5pm.
+                  to 5:30pm.
                 </p>
                 <TrackedCta
                   href={cta.call.href}

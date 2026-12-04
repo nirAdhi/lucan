@@ -176,8 +176,11 @@ export function JsonLd({ data }: { data: Record<string, unknown> | Record<string
   return (
     <script
       type="application/ld+json"
-      // Content is generated server-side from our own content modules, never user input.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // Some of this is typed into the admin (social links, dentist names), so "<" is
+      // written as \u003c: without that, a value containing "</script>" would end the
+      // block and whatever followed would be read as page markup. JSON parsers read
+      // \u003c back as "<", so the structured data itself is unchanged.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }

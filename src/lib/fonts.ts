@@ -1,38 +1,45 @@
 import localFont from "next/font/local";
 
 /**
- * Editorial accent face for the handful of emphasis words in hero and section headlines
- * (see components/ui/Accent.tsx) - never full paragraphs, so a single static italic
- * instance is enough and keeps the added weight to ~45KB, self-hosted (PRD s54: the site
- * must build with no network access, so the woff2 is committed rather than fetched via
- * next/font/google at build time).
+ * Typefaces. All three are self-hosted woff2 files committed in src/fonts (PRD s54: the
+ * site must build with no network access, so nothing is fetched from Google at build
+ * time). Both families are open-licensed (SIL OFL).
+ *
+ * Headings: Newsreader, a light editorial serif. Variable weight 300-600; headings use 400.
+ */
+export const displayFont = localFont({
+  src: "../fonts/newsreader-variable.woff2",
+  weight: "400 600",
+  style: "normal",
+  display: "swap",
+  variable: "--font-display-face",
+});
+
+/**
+ * The italic of the same serif, for the single emphasis word in a headline
+ * (components/ui/Accent.tsx). Not preloaded: it styles a word or two, so it should not
+ * compete with the CSS on a slow connection. With display:swap the fallback italic paints
+ * first and this swaps in when it arrives.
  */
 export const accentFont = localFont({
-  src: "../fonts/fraunces-italic.woff2",
-  weight: "560",
+  src: "../fonts/newsreader-italic-variable.woff2",
+  weight: "400 600",
   style: "italic",
   display: "swap",
   variable: "--font-accent-face",
-  /**
-   * Not preloaded. next/font preloads by default, which put this 45KB file in the critical
-   * path competing with the CSS on a throttled connection - a heavy price for a face that
-   * styles a single word ("heart") in the headline. With display:swap the fallback serif
-   * paints immediately and this swaps in when it arrives.
-   */
   preload: false,
 });
 
 /**
- * Rounded geometric display face for H1s and the biggest section headlines - a single
- * ExtraBold weight (~12KB), self-hosted for the same build-with-no-network reason as
- * accentFont above. Gives headlines a warmer, more distinctive silhouette than the system
- * sans stack, which is kept for body copy and UI chrome (still the fast, zero-cost default
- * everywhere else - see --font-sans in globals.css).
+ * Body and UI text: Hanken Grotesk, variable weight 400-700 in one 35KB file. Not
+ * preloaded either - the system stack behind it in --font-sans is close in width, so the
+ * swap is barely visible and the first paint does not wait for it.
  */
-export const displayFont = localFont({
-  src: "../fonts/plusjakartasans-extrabold.woff2",
-  weight: "800",
+export const bodyFont = localFont({
+  src: "../fonts/hankengrotesk-variable.woff2",
+  weight: "400 700",
   style: "normal",
   display: "swap",
-  variable: "--font-display-face",
+  variable: "--font-body-face",
+  preload: false,
 });

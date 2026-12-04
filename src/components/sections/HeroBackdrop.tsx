@@ -20,7 +20,16 @@ import { useEffect, useState } from "react";
  * renders an animated brand gradient instead, so the hero still feels alive rather than
  * showing an empty box or a placeholder that looks like a missing asset.
  */
-export function HeroBackdrop({ src, poster }: { src?: string; poster?: string }) {
+export function HeroBackdrop({
+  src,
+  poster,
+  sizes = "100vw",
+}: {
+  src?: string;
+  poster?: string;
+  /** How wide the backdrop is drawn - lets next/image pick a smaller poster for a card. */
+  sizes?: string;
+}) {
   const [resolvedSrc, setResolvedSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -72,7 +81,7 @@ export function HeroBackdrop({ src, poster }: { src?: string; poster?: string })
           alt=""
           fill
           priority
-          sizes="100vw"
+          sizes={sizes}
           className="object-cover"
         />
       ) : null}
