@@ -186,6 +186,14 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
 
   const current = steps[step];
 
+  function toggle() {
+    const next = !open;
+    setOpen(next);
+    setStep("root");
+    // Closing by hand is a dismissal; opening by hand just stops the auto-open.
+    markEngaged(!next);
+  }
+
   return (
     <div ref={rootRef} className="fixed bottom-28 left-3 z-40 lg:bottom-6 lg:left-6">
       {open ? (
@@ -313,18 +321,12 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
         </div>
       ) : null}
 
-      {/* Two controls in one pill: the icon toggles the menu, the number dials. The number
-          used to be a label inside the toggle, so tapping a phone number opened a menu. */}
+      {/* Two controls in one pill: the photo and "Talk to us" toggle the menu, the number
+          dials. The number used to be inside the toggle, so tapping it opened a menu. */}
       <div className="relative flex w-fit items-center gap-3 rounded-full border border-ink-100 bg-white p-2 shadow-[var(--shadow-lift)] transition-transform hover:scale-[1.02] lg:pr-5">
       <button
         type="button"
-        onClick={() => {
-          const next = !open;
-          setOpen(next);
-          setStep("root");
-          // Closing by hand is a dismissal; opening by hand just stops the auto-open.
-          markEngaged(!next);
-        }}
+        onClick={toggle}
         aria-expanded={open}
         aria-controls="enquiry-panel"
         // The badge's "1" is visible inside this button, so the spoken name includes it.
@@ -366,18 +368,28 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
 
       </button>
 
-        <a
-          href={cta.call.href}
-          onClick={() => track("phone_click", { cta_location: "enquiry-bot-launcher" })}
-          className="hidden text-left lg:block"
-        >
-          <span className="block text-[0.7rem] font-bold uppercase tracking-[0.12em] text-brand-700">
+        {/* "Talk to us" opens the menu, like the photo; only the number itself dials. The
+            whole label used to be the phone link, so on a desktop - where a tel: link does
+            nothing visible - clicking the pill looked like a dead button. The label repeats
+            the photo button, so it is kept out of the tab order and the accessibility tree. */}
+        <div className="hidden text-left lg:block">
+          <button
+            type="button"
+            onClick={toggle}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="block text-[0.7rem] font-bold uppercase tracking-[0.12em] text-brand-700"
+          >
             Talk to us
-          </span>
-          <span className="block text-sm font-semibold text-ink-900 hover:underline">
+          </button>
+          <a
+            href={cta.call.href}
+            onClick={() => track("phone_click", { cta_location: "enquiry-bot-launcher" })}
+            className="block text-sm font-semibold text-ink-900 hover:underline"
+          >
             {site.phone}
-          </span>
-        </a>
+          </a>
+        </div>
       </div>
     </div>
   );
