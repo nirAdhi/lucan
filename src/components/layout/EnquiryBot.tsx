@@ -28,11 +28,10 @@ type StepId = "root" | "question" | "emergency";
 const bookHref = (reason: string) => `${cta.book.href}?reason=${encodeURIComponent(reason)}`;
 
 /**
- * What appears by itself, and when. The full menu never opens unasked: it used to, after
- * 15 seconds, and covered the hero on desktop and most of the screen on a phone. Instead
- * a small greeting pops up beside the photo - one line, easy to ignore, one tap to open
- * the menu or to dismiss. Google also treats an overlay that covers content on arrival as
- * an intrusive interstitial; a one-line bubble in a corner is not that.
+ * What appears by itself, and when. A few seconds after arrival the menu opens by itself
+ * on a desktop; on a phone a small one-line greeting pops up beside the photo instead
+ * (see the timer below for why). Either way it happens once per visit: closing it with
+ * the X or Escape keeps it closed until the tab is closed.
  */
 const BADGE_AFTER_MS = 3000;
 const GREETING_AFTER_MS = 6000;
@@ -73,10 +72,20 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
     }, BADGE_AFTER_MS);
 
     const openTimer = window.setTimeout(() => {
-      // Shows the greeting only. It does not open the menu and does not move focus:
-      // yanking the caret out of whatever someone is reading is hostile, and for keyboard
-      // users it loses their place.
-      if (!engagedRef.current) setTeaser(true);
+      if (engagedRef.current) return;
+      // On a desktop the full menu opens by itself (the practice's decision, 2026-12-04):
+      // there is room for it in the corner. It does not move focus - yanking the caret out
+      // of whatever someone is reading is hostile, and keyboard users lose their place.
+      // On a phone the same menu covers most of the screen, and Google marks a page down
+      // for an overlay that hides its content on arrival, so phones get the one-line
+      // greeting, which opens the menu with one tap.
+      if (window.matchMedia("(min-width: 1024px)").matches) {
+        setStep("root");
+        setOpen(true);
+        setBadge(false);
+      } else {
+        setTeaser(true);
+      }
     }, GREETING_AFTER_MS);
 
     return () => {
