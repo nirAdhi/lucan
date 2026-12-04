@@ -45,7 +45,6 @@ export function PracticeTour({ stops }: { stops: TourStop[] }) {
       role="group"
       aria-roledescription="carousel"
       aria-label="A tour of the practice"
-      className="mb-6"
     >
       <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-ink-100">
         <ul

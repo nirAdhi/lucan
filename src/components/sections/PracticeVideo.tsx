@@ -26,6 +26,9 @@ export function PracticeVideo({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  // The poster is held back until the section is nearly on screen: a <video poster> is
+  // fetched with the page however far down it sits, and it cannot be lazy-loaded natively.
+  const [near, setNear] = useState(false);
 
   const play = () => {
     const video = ref.current;
@@ -46,9 +49,19 @@ export function PracticeVideo({
     video.addEventListener("pause", onPause);
 
     if (!("IntersectionObserver" in window)) {
+      setNear(true);
       play();
       return;
     }
+    const approach = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        approach.disconnect();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    approach.observe(video);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) play();
@@ -60,17 +73,18 @@ export function PracticeVideo({
 
     return () => {
       observer.disconnect();
+      approach.disconnect();
       video.removeEventListener("play", onPlay);
       video.removeEventListener("pause", onPause);
     };
   }, []);
 
   return (
-    <div className="relative mb-6 overflow-hidden rounded-[var(--radius-card)] bg-ink-900">
+    <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-ink-900">
       <video
         ref={ref}
         src={src}
-        poster={poster}
+        poster={near ? poster : undefined}
         muted
         loop
         playsInline
