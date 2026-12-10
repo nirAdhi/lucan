@@ -142,3 +142,42 @@ model AnalyticsHit {
   @@index([kind, createdAt])
   @@map("analytics_hits")
 }
+
+/// Every enquiry a visitor sends: the booking form, and each quiz (landing pages, treatment
+/// pages, the homepage "find your treatment" quiz). Written by /api/booking-requests and
+/// read at /admin/enquiries, where the practice marks each one contacted and deletes it
+/// when it is no longer needed.
+///
+/// This is personal data. It holds only what the visitor typed plus where the enquiry came
+/// from: no IP address and no browser details.
+model Enquiry {
+  id               String   @id @default(cuid())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  name             String
+  phone            String
+  email            String?
+  /// One of the values in content/booking.ts.
+  reason           String
+  treatment        String?
+  dentist          String?
+  preferredDate    String?
+  preferredTime    String?
+  isNewPatient     Boolean  @default(false)
+  message          String?
+  /// Quiz answers, in the order asked: [{ "question": "...", "answer": "..." }].
+  answers          Json?
+  /// Which form sent it: "booking-form", "quiz:finder", "quiz:lp-invisalign" and so on.
+  source           String   @default("booking-form")
+  /// The page the form was on. Path only.
+  page             String?
+  marketingConsent Boolean  @default(false)
+  /// Campaign details (utm_source, gclid...) captured on the visitor's first page.
+  attribution      Json?
+  /// "new", "contacted", "booked" or "closed".
+  status           String   @default("new")
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@map("enquiries")
+}

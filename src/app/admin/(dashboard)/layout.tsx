@@ -21,6 +21,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             LDIC Admin
           </Link>
           <nav className="flex flex-wrap items-center gap-5 text-sm font-medium text-ink-600">
+            <Link href="/admin/enquiries" className="hover:text-brand-700">
+              Enquiries
+            </Link>
             <Link href="/admin/dentists" className="hover:text-brand-700">
               Team
             </Link>

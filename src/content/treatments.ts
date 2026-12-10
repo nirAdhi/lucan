@@ -23,7 +23,14 @@ export type Treatment = {
   name: string;
   /** Page H1 - deliberately distinct from the SEO title (PRD s10). */
   h1: string;
-  category: "Implants" | "Cosmetic" | "Orthodontics" | "Restorative" | "Surgery" | "Urgent";
+  category:
+    | "General"
+    | "Implants"
+    | "Cosmetic"
+    | "Orthodontics"
+    | "Restorative"
+    | "Surgery"
+    | "Urgent";
   /** One line under the hero heading. */
   summary: string;
   /** Card blurb on /treatments and the homepage grid. */
@@ -1105,6 +1112,124 @@ export const treatments: Treatment[] = [
     featured: true,
     bookingReason: "Emergency appointment",
   },
+  {
+    // Everyday care. Every figure and service here is from the practice's own price list
+    // and the facts already published elsewhere on this site - nothing new is claimed.
+    slug: "general-dentistry",
+    name: "General Dentistry",
+    h1: "General dentistry and check-ups in Lucan",
+    category: "General",
+    summary:
+      "Check-ups, cleaning, fillings and everyday care for adults and children, at published prices.",
+    cardText:
+      "Check-ups from €60, or €110 with teeth cleaning. PRSI exams and cleaning, subject to eligibility.",
+    seo: {
+      title: "General Dentist & Check-ups in Lucan | LDIC",
+      description:
+        "Check-ups, scale and polish, fillings and everyday dental care at Lucan Dental & Implantology Centre, Lucan Village. Published prices and PRSI. Call (01) 628 1500.",
+      focusKeyword: "dentist Lucan",
+    },
+    whatIsIt: [
+      "General dentistry is the everyday care that keeps teeth and gums healthy: a regular examination, cleaning, and repairs such as fillings when they are needed.",
+      "At a check-up your dentist examines your teeth and gums, takes X-rays where they are needed, explains what was found and gives you a written plan with the costs before any treatment starts.",
+    ],
+    whoIsItFor: [
+      "It has been a while since your last check-up.",
+      "You would like a routine exam and clean.",
+      "You are new to Lucan and need a dentist for yourself or your family.",
+      "You have a PRSI entitlement you would like to use.",
+      "A filling has chipped or come out and needs to be looked at.",
+    ],
+    benefits: [
+      {
+        title: "Published prices",
+        body: "The price of an exam, a clean and a filling is on the price list before you book.",
+      },
+      {
+        title: "PRSI exams and cleaning",
+        body: "A PRSI exam and scale and polish are available once a year, subject to eligibility.",
+      },
+      {
+        title: "X-rays on site",
+        body: "Digital X-rays, OPG and CT imaging are all taken at the practice.",
+      },
+      {
+        title: "A written plan",
+        body: "If anything needs doing, you get the options and the costs in writing first.",
+      },
+    ],
+    process: [
+      {
+        title: "Book",
+        body: "Request an appointment online or phone the practice. New patients are welcome.",
+      },
+      {
+        title: "Examination",
+        body: "Your dentist listens to any concerns, then examines your teeth and gums. X-rays are taken where they are needed and are priced separately.",
+      },
+      {
+        title: "Cleaning",
+        body: "If you have booked an exam and clean, a scale and polish is carried out, with Airflow where it is needed.",
+      },
+      {
+        title: "Your plan",
+        body: "What was found is explained, and any treatment is set out in writing with its cost.",
+      },
+      {
+        title: "Next visit",
+        body: "Any treatment is booked at a time that suits you, and your dentist will say when your next check-up is due.",
+      },
+    ],
+    timeline:
+      "A check-up is a single visit. An exam and clean can be booked together, and anything further is planned with you afterwards.",
+    technology: ["Digital X-rays", "OPG and CT imaging on site", "Airflow cleaning"],
+    priceSlugs: [
+      "exam-existing",
+      "exam-and-clean",
+      "exam-prsi",
+      "scale-polish",
+      "scale-polish-prsi",
+      "scale-polish-airflow",
+      "white-filling",
+      "small-xray",
+      "child-exam",
+    ],
+    priceGroup: "general-dentistry",
+    faqs: [
+      {
+        question: "How much is a check-up in Lucan?",
+        answer:
+          "A general dentist exam is €60 for existing patients, or €110 with teeth cleaning. A PRSI exam is free once per year, subject to eligibility.",
+      },
+      {
+        question: "How much is a scale and polish?",
+        answer:
+          "A scale and polish is €80, or from €100 with Airflow. Under PRSI it is €15 once per year, subject to eligibility.",
+      },
+      {
+        question: "What does PRSI cover?",
+        answer:
+          "PRSI entitlements are subject to eligibility. The practice lists a free general dentist exam once per year and a scale and polish at €15 under PRSI. Bring your PPS number and the practice will check your eligibility.",
+      },
+      {
+        question: "Are you taking new patients?",
+        answer:
+          "Yes. The practice welcomes new patients. You can request an appointment online or phone (01) 628 1500.",
+      },
+      {
+        question: "Are X-rays included in the exam?",
+        answer:
+          "X-rays are priced separately and only taken where they are needed. A small X-ray is €40 and an OPG is €60.",
+      },
+      {
+        question: "Do you see children?",
+        answer: "Yes. A child's exam is €50, or €80 with an X-ray and prescription.",
+      },
+    ],
+    related: ["teeth-whitening", "dental-crowns", "emergency-dentistry"],
+    featured: true,
+    bookingReason: "General examination",
+  },
 ];
 
 export function getTreatment(slug: string): Treatment | undefined {
@@ -1120,6 +1245,7 @@ export function getTreatments(slugs: readonly string[]): Treatment[] {
 export const featuredTreatments = treatments.filter((treatment) => treatment.featured);
 
 export const treatmentCategories = [
+  "General",
   "Implants",
   "Cosmetic",
   "Orthodontics",

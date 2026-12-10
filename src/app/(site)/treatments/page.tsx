@@ -96,6 +96,7 @@ export default function TreatmentsPage() {
 }
 
 const categoryTitles: Record<string, string> = {
+  General: "Check-ups and everyday care",
   Implants: "Implants and tooth replacement",
   Cosmetic: "Cosmetic dentistry",
   Orthodontics: "Straightening teeth",

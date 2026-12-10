@@ -80,6 +80,8 @@ export function BookingForm({ team }: { team: Pick<TeamMember, "slug" | "name" |
       consent: form.get("consent") === "on",
       marketingConsent: form.get("marketingConsent") === "on",
       company: form.get("company"),
+      source: "booking-form",
+      page: window.location.pathname,
       attribution: readAttribution(),
     };
 

@@ -61,6 +61,61 @@ const COSTS: Question = {
 
 export const landingPages: LandingPage[] = [
   {
+    // Everyday care. The questions are about the appointment - what, who for, when - and
+    // deliberately not about symptoms.
+    slug: "general-dentistry",
+    eyebrow: "Check-ups & general dentistry",
+    headline: { before: "Your regular dentist in", accent: "Lucan", after: "Village" },
+    sub: "Check-ups, cleaning, fillings and everyday care for adults and children, at published prices.",
+    pill: { label: "Exam and clean", priceSlug: "exam-and-clean" },
+    badge: { label: "Check-up", priceSlug: "exam-existing" },
+    headlinePriceSlugs: ["exam-existing", "exam-and-clean", "scale-polish"],
+    team: "the practice",
+    questions: [
+      {
+        key: "Appointment",
+        prompt: "What would you like to book?",
+        options: [
+          "A check-up",
+          "A check-up and clean",
+          "A scale and polish",
+          "A filling or repair",
+          "I'm not sure yet",
+        ],
+      },
+      {
+        key: "Who for",
+        prompt: "Who is the appointment for?",
+        options: ["Me", "My child", "More than one of us"],
+      },
+      {
+        key: "Existing patient",
+        prompt: "Are you already a patient of the practice?",
+        options: ["Yes", "No"],
+      },
+      {
+        key: "PRSI",
+        prompt: "Would you like the practice to check your PRSI entitlement?",
+        help: "A PRSI exam and scale and polish are available once a year, subject to eligibility.",
+        options: ["Yes please", "No thanks", "I'm not sure what I'm entitled to"],
+      },
+      {
+        key: "Timing",
+        prompt: "When would you like to come in?",
+        options: ["This week", "In the next few weeks", "No rush"],
+      },
+      {
+        key: "Best time",
+        prompt: "What time of day suits you?",
+        options: ["Morning", "Afternoon", "Any time"],
+      },
+    ],
+    closing: {
+      title: "Due a check-up?",
+      body: "Answer a few questions and the practice will call you back to arrange a time.",
+    },
+  },
+  {
     slug: "invisalign",
     eyebrow: "Invisalign & clear aligners",
     headline: { before: "Straighter teeth,", accent: "without", after: "fixed braces" },

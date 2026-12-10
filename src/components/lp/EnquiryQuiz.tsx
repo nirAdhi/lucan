@@ -6,8 +6,9 @@ import { track } from "@/lib/analytics";
 import { captureAttribution, readAttribution } from "@/lib/attribution";
 
 /**
- * Multi-step enquiry for a paid landing page. One component, used by every page under /lp;
- * the page passes in its own questions.
+ * Multi-step enquiry quiz. One component, used by every landing page under /lp, by the
+ * treatment pages and by the homepage "find your treatment" quiz; each passes in its own
+ * questions.
  *
  * The mechanic: ask a short series of easy questions first and the contact details last.
  * Each answer is a small commitment, so by the time the form asks for a phone number the
@@ -21,8 +22,9 @@ import { captureAttribution, readAttribution } from "@/lib/attribution";
  *    analytics or advertising platform (only the fact that a step happened is tracked).
  *  - Never promise something the practice does not offer. See the notes on each page.
  *
- * Submits to the existing /api/booking-requests intake, which already has the honeypot,
- * rate limiting, validation and attribution handling - no new endpoint needed.
+ * Submits to the /api/booking-requests intake, which has the honeypot, rate limiting,
+ * validation and attribution handling. The answers travel as a list of question/answer
+ * pairs and are shown with the enquiry at /admin/enquiries.
  */
 
 export type Question = {
@@ -32,6 +34,32 @@ export type Question = {
   prompt: string;
   help?: string;
   options: string[];
+};
+
+/**
+ * What the quiz suggests once it knows what the visitor is after. Plain data, so a server
+ * page can build it (with real prices from the price list) and hand it to this component.
+ */
+export type Recommendation = {
+  /** "Dental implants" */
+  title: string;
+  /** One or two sentences on why this fits. No promises about results. */
+  body: string;
+  /** "From EUR 1,400", read from the price list by the page. */
+  price?: string;
+  /** The treatment's page, offered once the enquiry is sent. */
+  href?: string;
+  /** Sent with the enquiry in place of the quiz's own reason/treatment. */
+  reason: string;
+  treatment: string;
+  /** Urgent: lead with the phone number instead of the call-back form. */
+  call?: boolean;
+};
+
+export type Recommend = {
+  /** The `key` of the question whose answer picks the recommendation. */
+  questionKey: string;
+  byAnswer: Record<string, Recommendation>;
 };
 
 type Answers = Record<string, string>;
@@ -46,6 +74,8 @@ export function EnquiryQuiz({
   id = "enquiry",
   submitLabel = "Request a call back",
   footnote = "A few quick questions, then the practice calls you back. No obligation.",
+  source,
+  recommend,
 }: {
   questions: Question[];
   /** The landing page's slug - names this form in analytics. */
@@ -61,7 +91,12 @@ export function EnquiryQuiz({
   submitLabel?: string;
   /** Under the first question - sets expectations for how long this takes. */
   footnote?: string;
+  /** Names this form on the enquiry in the admin. Defaults to the landing page's. */
+  source?: string;
+  /** Show a suggested treatment on the last step, chosen by one of the answers. */
+  recommend?: Recommend;
 }) {
+  const formSource = source ?? `quiz:lp-${slug}`;
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [status, setStatus] = useState<Status>("idle");
@@ -83,17 +118,20 @@ export function EnquiryQuiz({
 
   const totalSteps = questions.length + 1;
   const onContactStep = step === questions.length;
+  const suggestion = recommend ? recommend.byAnswer[answers[recommend.questionKey] ?? ""] : undefined;
 
   const answer = useCallback(
     (question: Question, value: string) => {
       if (!startedRef.current) {
         startedRef.current = true;
-        track("booking_started", { cta_location: `lp-${slug}-quiz` });
+        track("booking_started", { cta_location: formSource });
+        // Tells the "Talk to us" greeting to get out of the way (layout/EnquiryBot).
+        window.dispatchEvent(new Event("ldic:quiz-started"));
       }
       setAnswers((previous) => ({ ...previous, [question.key]: value }));
       setStep((previous) => previous + 1);
     },
-    [slug],
+    [formSource],
   );
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -106,15 +144,18 @@ export function EnquiryQuiz({
       name: String(data.get("name") ?? ""),
       phone: String(data.get("phone") ?? ""),
       email: String(data.get("email") ?? ""),
-      reason,
-      treatment,
-      isNewPatient: true,
+      reason: suggestion?.reason ?? reason,
+      treatment: suggestion?.treatment ?? treatment,
+      // "Yes" to "Are you already a patient?" is the only thing that makes this false.
+      isNewPatient: answers["Existing patient"] !== "Yes",
       consent: data.get("consent") === "on",
       // The honeypot the intake route already checks. A real patient never sees this.
       company: String(data.get("company") ?? ""),
-      message: questions.map((question) => `${question.key}: ${answers[question.key] ?? "-"}`).join(
-        "\n",
-      ),
+      answers: questions
+        .filter((question) => answers[question.key])
+        .map((question) => ({ question: question.key, answer: answers[question.key] })),
+      source: formSource,
+      page: window.location.pathname,
       attribution: readAttribution(),
     };
 
@@ -147,8 +188,8 @@ export function EnquiryQuiz({
       }
 
       setStatus("sent");
-      track("lead_created", { cta_location: `lp-${slug}-quiz`, treatment: slug });
-      track("booking_completed", { cta_location: `lp-${slug}-quiz` });
+      track("lead_created", { cta_location: formSource, treatment: slug });
+      track("booking_completed", { cta_location: formSource });
     } catch {
       setStatus("idle");
       setFormError(
@@ -186,6 +227,17 @@ export function EnquiryQuiz({
             {site.phone}
           </a>
         </p>
+        {suggestion?.href ? (
+          <a
+            href={suggestion.href}
+            className="mt-5 inline-flex min-h-11 items-center rounded-full border border-brand-200 px-5 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-50"
+          >
+            Read about {suggestion.title.charAt(0).toLowerCase() + suggestion.title.slice(1)}
+            <span aria-hidden="true" className="ml-1.5">
+              &rarr;
+            </span>
+          </a>
+        ) : null}
       </div>
     );
   }
@@ -203,13 +255,38 @@ export function EnquiryQuiz({
         />
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-5 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-400">
           Step {step + 1} of {totalSteps}
         </p>
 
         {onContactStep ? (
           <form onSubmit={submit} noValidate>
+            {suggestion ? (
+              <div className="mt-3 rounded-2xl border border-brand-100 bg-brand-50 p-4">
+                <p className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-brand-700">
+                  Based on your answers
+                </p>
+                <p className="mt-1 font-display text-xl leading-snug text-ink-900">
+                  {suggestion.title}
+                  {suggestion.price ? (
+                    <span className="ml-2 whitespace-nowrap font-sans text-sm font-semibold text-brand-700">
+                      {suggestion.price}
+                    </span>
+                  ) : null}
+                </p>
+                <p className="mt-1.5 text-[0.92rem] leading-relaxed text-ink-600">{suggestion.body}</p>
+                {suggestion.call ? (
+                  <a
+                    href={`tel:${site.phoneE164}`}
+                    onClick={() => track("phone_click", { cta_location: formSource })}
+                    className="mt-3 inline-flex min-h-11 items-center rounded-full bg-urgent-600 px-5 text-sm font-semibold text-white"
+                  >
+                    Call {site.phone} now
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
             {/* h2, not h3: on the landing page this sits directly under the h1, and a
                 skipped level is both an a11y audit failure and genuinely confusing for a
                 screen-reader user navigating by heading. */}
@@ -218,7 +295,7 @@ export function EnquiryQuiz({
               tabIndex={-1}
               className="mt-2 text-2xl outline-none sm:text-3xl"
             >
-              Where should the practice call you?
+              {suggestion?.call ? "Or ask for a call back" : "Where should the practice call you?"}
             </h2>
             <p className="mt-2 text-[0.95rem] text-ink-500">
               Your answers go to the practice and nowhere else. They are not used for
@@ -227,13 +304,14 @@ export function EnquiryQuiz({
 
             {/* Honeypot: hidden from people, irresistible to form bots. */}
             <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
-              <label htmlFor="lp-company">Company</label>
-              <input id="lp-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+              <label htmlFor={`${id}-company`}>Company</label>
+              <input id={`${id}-company`} name="company" type="text" tabIndex={-1} autoComplete="off" />
             </div>
 
             <div className="mt-6 grid gap-4">
-              <Field label="Your name" name="name" autoComplete="name" error={errors.name} />
+              <Field form={id} label="Your name" name="name" autoComplete="name" error={errors.name} />
               <Field
+                form={id}
                 label="Phone number"
                 name="phone"
                 type="tel"
@@ -241,6 +319,7 @@ export function EnquiryQuiz({
                 error={errors.phone}
               />
               <Field
+                form={id}
                 label="Email (optional)"
                 name="email"
                 type="email"
@@ -314,7 +393,7 @@ export function EnquiryQuiz({
                     <button
                       type="button"
                       onClick={() => answer(questions[step], option)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-5 py-4 text-left font-medium transition-colors ${
+                      className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-left font-medium transition-colors active:scale-[0.99] ${
                         selected
                           ? "border-brand-300 bg-brand-50 text-brand-800"
                           : "border-ink-200 text-ink-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800"
@@ -349,6 +428,7 @@ export function EnquiryQuiz({
 }
 
 function Field({
+  form,
   label,
   name,
   type = "text",
@@ -356,6 +436,8 @@ function Field({
   error,
   required = true,
 }: {
+  /** The quiz's id: keeps field ids unique when a page holds more than one quiz. */
+  form: string;
   label: string;
   name: string;
   type?: string;
@@ -363,7 +445,7 @@ function Field({
   error?: string;
   required?: boolean;
 }) {
-  const id = `lp-${name}`;
+  const id = `${form}-${name}`;
   return (
     <div>
       <label htmlFor={id} className="text-sm font-semibold text-ink-800">
@@ -373,11 +455,12 @@ function Field({
         id={id}
         name={name}
         type={type}
+        inputMode={type === "tel" ? "tel" : type === "email" ? "email" : undefined}
         required={required}
         autoComplete={autoComplete}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-3 text-ink-900 outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-100 ${
+        className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-3 text-base text-ink-900 outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-100 ${
           error ? "border-urgent-600/50" : "border-ink-200"
         }`}
       />

@@ -19,6 +19,7 @@ import { GoogleRatingCard } from "@/components/sections/GoogleRatingCard";
 import { GoogleReviews } from "@/components/sections/GoogleReviews";
 import { VideoHero } from "@/components/sections/VideoHero";
 import { InsideThePractice } from "@/components/sections/InsideThePractice";
+import { TreatmentFinder } from "@/components/sections/TreatmentFinder";
 import {
   HeroSlideBadge,
   HeroSlideCopy,
@@ -197,6 +198,9 @@ export default async function HomePage() {
           </ul>
         </Container>
       </Section>
+
+      {/* The quiz: for the visitor who does not know which of those cards is theirs. */}
+      <TreatmentFinder />
 
       {/* Why choose LDIC (PRD s6). */}
       <Section>
