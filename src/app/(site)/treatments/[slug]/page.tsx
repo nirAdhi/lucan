@@ -20,6 +20,7 @@ import { TreatmentView } from "./TreatmentView";
 import { getLandingPage } from "@/content/landingPages";
 import { EnquiryQuiz } from "@/components/lp/EnquiryQuiz";
 import { ImplantQuiz } from "@/components/lp/ImplantQuiz";
+import { EverydayCare, ImplantOptions, ImplantWorries } from "@/components/sections/TreatmentExtras";
 
 // Kept for route validation/typing, but this segment now renders dynamically (see
 // app/(site)/layout.tsx) since prices and clinicians come from Postgres - it no longer
@@ -315,6 +316,16 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
           </Container>
         </Section>
       ) : null}
+
+      {/* Page-specific extras: implants get "which of these is you" and the two common
+          worries; general dentistry gets the grouped list of everyday care. */}
+      {treatment.slug === "dental-implants" ? (
+        <>
+          <ImplantOptions ctaHref="#quiz-form" tone="tint" />
+          <ImplantWorries ctaHref="#quiz-form" tone="white" />
+        </>
+      ) : null}
+      {treatment.slug === "general-dentistry" ? <EverydayCare ctaHref="#quiz-form" tone="tint" /> : null}
 
       {/* The same short quiz the ad pages use, for the visitor who has read this far and
           would rather be called than fill in the booking form. Not on the emergency page:

@@ -6,6 +6,7 @@ import { getTeamForTreatment } from "@/content/team";
 import { getCaseStudiesForTreatment } from "@/content/caseStudies";
 import { getTestimonialsForTreatment } from "@/content/testimonials";
 import { Container, Section, SectionHeading } from "@/components/ui/Layout";
+import { ImplantOptions, ImplantWorries } from "@/components/sections/TreatmentExtras";
 import { FaqList } from "@/components/ui/Faq";
 import { PriceTable } from "@/components/ui/PriceTable";
 import { initials } from "@/lib/initials";
@@ -504,6 +505,10 @@ export default async function ImplantsLandingPage() {
             </Container>
           </Section>
         ) : null}
+
+        {/* "Which of these is you", then the two worries that stop people enquiring. */}
+        <ImplantOptions ctaHref="#enquiry" tone="tint" />
+        <ImplantWorries ctaHref="#enquiry" tone="white" />
 
         {/* Process. Answers "what actually happens to me", which is the real objection. */}
         <Section tone="tint">
