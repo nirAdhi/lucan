@@ -156,7 +156,7 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
         { label: "Cosmetic treatment", href: bookHref("Cosmetic consultation") },
         { label: "Check-up or hygiene", href: bookHref("General examination") },
         { label: "I'm a new patient", href: bookHref("New patient examination") },
-        { label: "I'm not sure what I need", href: "/#find-your-treatment" },
+        { label: "I'm not sure what I need", href: "/#finder" },
         { label: "I have a question", next: "question" },
         { label: "Dental emergency", next: "emergency", tone: "urgent" },
       ],

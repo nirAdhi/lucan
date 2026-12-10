@@ -1,6 +1,11 @@
 import { getPrices } from "@/content/pricing";
 import { Container, Section } from "@/components/ui/Layout";
-import { EnquiryQuiz, type Question, type Recommendation } from "@/components/lp/EnquiryQuiz";
+import {
+  EnquiryQuiz,
+  type Question,
+  type QuizIcon,
+  type Recommendation,
+} from "@/components/lp/EnquiryQuiz";
 
 /**
  * "Not sure what you need?" - the homepage quiz.
@@ -20,6 +25,7 @@ const LOOKING_FOR = "Looking for";
 /** One row per first-question option: the option's wording and what it leads to. */
 const PATHS: {
   option: string;
+  icon: QuizIcon;
   title: string;
   body: string;
   priceSlug: string;
@@ -33,6 +39,7 @@ const PATHS: {
 }[] = [
   {
     option: "A check-up or clean",
+    icon: "checkup",
     title: "A check-up",
     body: "An examination, with cleaning if you would like it, and a written plan for anything that needs doing.",
     priceSlug: "exam-existing",
@@ -42,6 +49,7 @@ const PATHS: {
   },
   {
     option: "Replacing missing teeth",
+    icon: "gap",
     title: "Dental implants",
     body: "A consultation with the implant team to look at your options. Implants are one of them; a bridge or denture may be another.",
     priceSlug: "implant",
@@ -51,6 +59,7 @@ const PATHS: {
   },
   {
     option: "Straighter teeth",
+    icon: "straight",
     title: "Clear aligners or braces",
     body: "An orthodontic consultation to see whether aligners or fixed braces would suit your teeth.",
     priceSlug: "clear-aligners",
@@ -60,6 +69,7 @@ const PATHS: {
   },
   {
     option: "Whiter teeth",
+    icon: "sparkle",
     title: "Teeth whitening",
     body: "A home kit with a tray made for your teeth, or whitening carried out at the practice. A dentist checks your teeth are suitable first.",
     priceSlug: "whitening-home",
@@ -70,6 +80,7 @@ const PATHS: {
   },
   {
     option: "Chipped or uneven teeth",
+    icon: "chip",
     title: "Composite bonding",
     body: "A cosmetic consultation to talk through bonding, veneers or a crown, and which would suit the tooth.",
     priceSlug: "composite-bonding",
@@ -79,6 +90,7 @@ const PATHS: {
   },
   {
     option: "Something urgent",
+    icon: "urgent",
     title: "An emergency appointment",
     body: "Phone the practice during opening hours so the problem can be triaged and you can be given the soonest suitable appointment.",
     priceSlug: "emergency-appointment",
@@ -94,6 +106,7 @@ const QUESTIONS: Question[] = [
     key: LOOKING_FOR,
     prompt: "What can we help you with?",
     options: PATHS.map((path) => path.option),
+    icons: PATHS.map((path) => path.icon),
   },
   {
     key: "Who for",
@@ -135,9 +148,9 @@ export async function TreatmentFinder() {
   }
 
   return (
-    <Section id="find-your-treatment" className="hero-wash">
+    <Section id="find-your-treatment" className="hero-wash scroll-mt-24 !py-10 sm:!py-16">
       <Container width="wide">
-        <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+        <div className="grid items-center gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
               Not sure where to start?
@@ -145,11 +158,12 @@ export async function TreatmentFinder() {
             <h2 className="mt-3 text-3xl sm:text-4xl">
               Five quick questions, and we&apos;ll point you the right way
             </h2>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-600">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-600 sm:mt-4 sm:text-lg">
               Tell us what you are after and when suits. You&apos;ll see where to start and what it
               costs, and the practice will call you back to arrange it.
             </p>
-            <ul className="mt-6 grid gap-2.5 text-[0.95rem] text-ink-600">
+            {/* Desktop only: on a phone these would push the first question off the screen. */}
+            <ul className="mt-6 hidden gap-2.5 text-[0.95rem] text-ink-600 lg:grid">
               {[
                 "Takes about a minute, on a phone or a computer",
                 "Prices shown are the practice's published prices",

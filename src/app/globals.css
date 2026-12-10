@@ -343,3 +343,16 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Enquiry quiz (components/lp/EnquiryQuiz.tsx): each question slides in from the right,
+   so a tap visibly moves the visitor on. Switched off by the reduced-motion rule above. */
+@keyframes quiz-step-in {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+.quiz-step {
+  animation: quiz-step-in 260ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-step { animation: none; }
+}
