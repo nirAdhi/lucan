@@ -94,6 +94,18 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
     };
   }, []);
 
+  // Someone who has started one of the site's quizzes is already talking to the practice:
+  // take the greeting away so it never sits on top of the form they are filling in.
+  useEffect(() => {
+    function onQuizStarted() {
+      engagedRef.current = true;
+      setBadge(false);
+      setTeaser(false);
+    }
+    window.addEventListener("ldic:quiz-started", onQuizStarted);
+    return () => window.removeEventListener("ldic:quiz-started", onQuizStarted);
+  }, []);
+
   /** Any deliberate open/close counts as engagement and suppresses the auto-open. */
   function markEngaged(persistDismissal: boolean) {
     engagedRef.current = true;
@@ -144,6 +156,7 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
         { label: "Cosmetic treatment", href: bookHref("Cosmetic consultation") },
         { label: "Check-up or hygiene", href: bookHref("General examination") },
         { label: "I'm a new patient", href: bookHref("New patient examination") },
+        { label: "I'm not sure what I need", href: "/#find-your-treatment" },
         { label: "I have a question", next: "question" },
         { label: "Dental emergency", next: "emergency", tone: "urgent" },
       ],

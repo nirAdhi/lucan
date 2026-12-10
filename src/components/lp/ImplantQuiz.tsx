@@ -53,11 +53,16 @@ const QUESTIONS: Question[] = [
 export function ImplantQuiz({
   submitLabel,
   footnote,
+  source,
+  id,
 }: {
   /** The final button. Should name the offer the page is making. */
   submitLabel?: string;
   /** Under the first question - sets expectations for how long this takes. */
   footnote?: string;
+  /** Names this form on the enquiry in the admin. */
+  source?: string;
+  id?: string;
 }) {
   return (
     <EnquiryQuiz
@@ -68,6 +73,8 @@ export function ImplantQuiz({
       team="the implant team"
       submitLabel={submitLabel}
       footnote={footnote}
+      source={source}
+      id={id}
     />
   );
 }

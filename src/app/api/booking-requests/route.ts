@@ -3,6 +3,7 @@ import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { bookingReasons } from "@/content/booking";
 import { clientIp, createLimiter } from "@/lib/requestGuard";
+import { prisma } from "@/lib/prisma";
 
 /**
  * Appointment request intake (PRD s31, s35, s38).
@@ -11,7 +12,11 @@ import { clientIp, createLimiter } from "@/lib/requestGuard";
  * delivers it to the practice. It does NOT hold availability - Phase 3 (PRD s33) adds real
  * slots, and the same endpoint becomes the write path for the `appointments` table.
  *
- * Delivery is deliberately explicit. If no destination is configured the endpoint returns
+ * Every enquiry is saved to the `enquiries` table, which is what /admin/enquiries shows,
+ * and also sent to the notification webhook when one is configured. The local log file is
+ * the last resort when neither worked (no database in local development, for instance).
+ *
+ * Delivery is deliberately explicit. If nothing accepted the enquiry the endpoint returns
  * 503 and the form tells the patient to phone, because an appointment request that is
  * silently discarded is worse than a form that admits it is not working.
  */
@@ -58,6 +63,38 @@ function cleanAttribution(value: unknown): Record<string, string> {
     if (typeof entry === "string" && entry.trim()) kept[key] = entry.trim().slice(0, 300);
   }
   return kept;
+}
+
+/**
+ * Quiz answers, as [{ question, answer }]. Both are text the site itself put on screen,
+ * but they arrive from a browser, so they are length-capped and counted like anything else.
+ */
+const MAX_ANSWERS = 12;
+
+function cleanAnswers(value: unknown): { question: string; answer: string }[] {
+  if (!Array.isArray(value)) return [];
+  const kept: { question: string; answer: string }[] = [];
+  for (const entry of value.slice(0, MAX_ANSWERS)) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const { question, answer } = entry as Record<string, unknown>;
+    if (typeof question !== "string" || typeof answer !== "string") continue;
+    const q = question.trim().slice(0, 120);
+    const a = answer.trim().slice(0, 200);
+    if (q && a) kept.push({ question: q, answer: a });
+  }
+  return kept;
+}
+
+/** Which form sent the enquiry: "booking-form", "quiz:finder", "quiz:lp-invisalign". */
+function cleanSource(value: unknown): string {
+  const source = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return /^[a-z0-9][a-z0-9:_-]{0,59}$/.test(source) ? source : "booking-form";
+}
+
+/** The page the form was on: a path on this site, without the query string. */
+function cleanPage(value: unknown): string {
+  const page = typeof value === "string" ? value.trim().split(/[?#]/)[0] : "";
+  return /^\/[A-Za-z0-9/_-]{0,199}$/.test(page) ? page : "";
 }
 
 function str(value: unknown): string {
@@ -141,6 +178,9 @@ export async function POST(request: Request) {
     preferredTime: str(payload.preferredTime),
     isNewPatient: payload.isNewPatient === true,
     message: str(payload.message),
+    answers: cleanAnswers(payload.answers),
+    source: cleanSource(payload.source),
+    page: cleanPage(payload.page),
     consent: true,
     marketingConsent: payload.marketingConsent === true,
     // PRD s38: attribution travels with the enquiry.
@@ -152,6 +192,36 @@ export async function POST(request: Request) {
   const logFile = process.env.BOOKING_LOG_FILE;
   let delivered = false;
 
+  // The admin's copy. Stored without the browser's user agent: the practice has no use for
+  // it and it is one more thing about a person to be holding.
+  try {
+    await prisma.enquiry.create({
+      data: {
+        name: record.name,
+        phone: record.phone,
+        email: record.email || null,
+        reason: record.reason,
+        treatment: record.treatment || null,
+        dentist: record.dentist || null,
+        preferredDate: record.preferredDate || null,
+        preferredTime: record.preferredTime || null,
+        isNewPatient: record.isNewPatient,
+        message: record.message || null,
+        answers: record.answers.length > 0 ? record.answers : undefined,
+        source: record.source,
+        page: record.page || null,
+        marketingConsent: record.marketingConsent,
+        attribution: Object.keys(record.attribution).length > 0 ? record.attribution : undefined,
+      },
+    });
+    delivered = true;
+  } catch (error) {
+    console.error(
+      "[booking] could not save the enquiry to the database:",
+      error instanceof Error ? error.message.trim() : error,
+    );
+  }
+
   if (webhook) {
     try {
       const response = await fetch(webhook, {
@@ -159,10 +229,8 @@ export async function POST(request: Request) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(record),
       });
-      delivered = response.ok;
-      if (!delivered) {
-        console.error("[booking] webhook rejected the request", response.status);
-      }
+      if (response.ok) delivered = true;
+      else console.error("[booking] webhook rejected the request", response.status);
     } catch (error) {
       console.error("[booking] webhook delivery failed", error);
     }

@@ -17,6 +17,9 @@ import { PageHero } from "@/components/sections/Hero";
 import { BookingCta } from "@/components/sections/BookingCta";
 import { TrackedCta } from "@/components/analytics/TrackedCta";
 import { TreatmentView } from "./TreatmentView";
+import { getLandingPage } from "@/content/landingPages";
+import { EnquiryQuiz } from "@/components/lp/EnquiryQuiz";
+import { ImplantQuiz } from "@/components/lp/ImplantQuiz";
 
 // Kept for route validation/typing, but this segment now renders dynamically (see
 // app/(site)/layout.tsx) since prices and clinicians come from Postgres - it no longer
@@ -79,6 +82,9 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
   const clinicians = await getTeamForTreatment(treatment.slug);
   const stories = getStoriesForTreatment(treatment.slug);
   const related = getTreatments(treatment.related);
+  // Questions come from the treatment's ad page, so the two can never drift apart.
+  const quizQuestions =
+    treatment.slug === "emergency-dentistry" ? undefined : getLandingPage(treatment.slug)?.questions;
   const bookHref = `${cta.book.href}?reason=${encodeURIComponent(treatment.bookingReason)}&treatment=${treatment.slug}`;
 
   return (
@@ -306,6 +312,45 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
                 </Card>
               ))}
             </ul>
+          </Container>
+        </Section>
+      ) : null}
+
+      {/* The same short quiz the ad pages use, for the visitor who has read this far and
+          would rather be called than fill in the booking form. Not on the emergency page:
+          there the phone number leads. */}
+      {quizQuestions || treatment.slug === "dental-implants" ? (
+        <Section id="quiz" className="hero-wash">
+          <Container width="wide">
+            <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
+                  Is it right for you?
+                </p>
+                <h2 className="mt-3 text-3xl sm:text-4xl">
+                  A few quick questions, then we call you
+                </h2>
+                <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-600">
+                  Tell the practice what you are looking for and when suits. Someone will phone
+                  you back to talk it through and arrange a visit. It takes about a minute, and
+                  there is no obligation.
+                </p>
+              </div>
+              <div className="min-w-0">
+                {treatment.slug === "dental-implants" ? (
+                  <ImplantQuiz id="quiz-form" source="quiz:treatment-dental-implants" />
+                ) : quizQuestions ? (
+                  <EnquiryQuiz
+                    id="quiz-form"
+                    questions={quizQuestions}
+                    slug={treatment.slug}
+                    source={`quiz:treatment-${treatment.slug}`}
+                    reason={treatment.bookingReason}
+                    treatment={treatment.name}
+                  />
+                ) : null}
+              </div>
+            </div>
           </Container>
         </Section>
       ) : null}
