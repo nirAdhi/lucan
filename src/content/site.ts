@@ -85,10 +85,10 @@ export const site = {
      * content/settings.ts, which falls back to these when a setting is blank. Change them
      * there, not here - a value here needs a deploy, a value there is immediate.
      *
-     * Facebook is a stand-in page supplied by the practice for now (the link on the old
-     * ldic.ie was a truncated share URL). They will replace it in the admin later.
+     * Facebook is the page the practice supplied on 2026-12-10, replacing an earlier
+     * stand-in (the link on the old ldic.ie was a truncated share URL).
      */
-    facebook: "https://www.facebook.com/profile.php?id=61570811887252" as string,
+    facebook: "https://www.facebook.com/profile.php?id=61596426143733" as string,
     instagram: "https://www.instagram.com/lucandentalimplantologycentre" as string,
   },
   // TODO(verify): WhatsApp Business number in E.164 (e.g. "+353871234567"). The practice
