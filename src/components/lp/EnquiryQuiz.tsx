@@ -34,7 +34,14 @@ export type Question = {
   prompt: string;
   help?: string;
   options: string[];
+  /**
+   * One picture per option, in the same order. With these the options are drawn as large
+   * tiles, two across, which is what makes the first step feel like a quiz and not a form.
+   */
+  icons?: QuizIcon[];
 };
+
+export type QuizIcon = "checkup" | "gap" | "straight" | "sparkle" | "chip" | "urgent";
 
 /**
  * What the quiz suggests once it knows what the visitor is after. Plain data, so a server
@@ -103,6 +110,8 @@ export function EnquiryQuiz({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const startedRef = useRef(false);
+  /** True for the moment between a tap and the next question, so a double tap counts once. */
+  const movingRef = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // First-touch UTM/gclid capture. The landing page is usually the first page of the visit,
@@ -128,8 +137,14 @@ export function EnquiryQuiz({
         // Tells the "Talk to us" greeting to get out of the way (layout/EnquiryBot).
         window.dispatchEvent(new Event("ldic:quiz-started"));
       }
+      if (movingRef.current) return;
+      movingRef.current = true;
       setAnswers((previous) => ({ ...previous, [question.key]: value }));
-      setStep((previous) => previous + 1);
+      // Hold for a beat so the visitor sees their choice light up before the next question.
+      window.setTimeout(() => {
+        movingRef.current = false;
+        setStep((previous) => previous + 1);
+      }, 220);
     },
     [formSource],
   );
@@ -245,7 +260,7 @@ export function EnquiryQuiz({
   return (
     <div
       id={id}
-      className="overflow-hidden rounded-[var(--radius-card)] border border-ink-200 bg-white shadow-[var(--shadow-lift)]"
+      className="scroll-mt-28 overflow-hidden rounded-[var(--radius-card)] border border-ink-200 bg-white shadow-[var(--shadow-lift)]"
     >
       {/* Progress. aria-hidden because the heading below already says "Step N of M". */}
       <div aria-hidden="true" className="h-1.5 w-full bg-ink-100">
@@ -255,10 +270,33 @@ export function EnquiryQuiz({
         />
       </div>
 
-      <div className="p-5 sm:p-8">
+      <div key={step} className="quiz-step p-5 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-400">
           Step {step + 1} of {totalSteps}
         </p>
+
+        {/* What they have said so far. Tap one to go back and change it. */}
+        {step > 0 ? (
+          <ul aria-label="Your answers so far" className="mt-3 flex flex-wrap gap-1.5">
+            {questions.slice(0, step).map((question, index) =>
+              answers[question.key] ? (
+                <li key={question.key}>
+                  <button
+                    type="button"
+                    onClick={() => setStep(index)}
+                    aria-label={`${question.key}: ${answers[question.key]}. Change`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-100"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 12.5l5.2 5L20 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {answers[question.key]}
+                  </button>
+                </li>
+              ) : null,
+            )}
+          </ul>
+        ) : null}
 
         {onContactStep ? (
           <form onSubmit={submit} noValidate>
@@ -385,25 +423,54 @@ export function EnquiryQuiz({
               <p className="mt-2 text-[0.95rem] text-ink-500">{questions[step].help}</p>
             ) : null}
 
-            <ul className="mt-6 grid gap-2.5">
-              {questions[step].options.map((option) => {
+            <ul
+              className={`mt-6 grid gap-2.5 ${questions[step].icons ? "grid-cols-2 sm:gap-3" : ""}`}
+            >
+              {questions[step].options.map((option, index) => {
                 const selected = answers[questions[step].key] === option;
+                const icon = questions[step].icons?.[index];
+                const tone = selected
+                  ? "border-brand-600 bg-brand-50 text-brand-800"
+                  : "border-ink-200 text-ink-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800";
                 return (
                   <li key={option}>
-                    <button
-                      type="button"
-                      onClick={() => answer(questions[step], option)}
-                      className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-left font-medium transition-colors active:scale-[0.99] ${
-                        selected
-                          ? "border-brand-300 bg-brand-50 text-brand-800"
-                          : "border-ink-200 text-ink-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800"
-                      }`}
-                    >
-                      {option}
-                      <span aria-hidden="true" className="text-brand-500">
-                        &rarr;
-                      </span>
-                    </button>
+                    {icon ? (
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => answer(questions[step], option)}
+                        className={`flex h-full min-h-28 w-full flex-col items-start justify-between gap-3 rounded-2xl border p-4 text-left text-[0.95rem] font-medium leading-snug transition-[colors,transform] active:scale-[0.97] ${tone}`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
+                            selected ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700"
+                          }`}
+                        >
+                          <Icon name={icon} />
+                        </span>
+                        {option}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => answer(questions[step], option)}
+                        className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 text-left font-medium transition-[colors,transform] active:scale-[0.99] ${tone}`}
+                      >
+                        {option}
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                            selected ? "border-brand-600 bg-brand-600 text-white" : "border-ink-300 text-transparent"
+                          }`}
+                        >
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                            <path d="M4 12.5l5.2 5L20 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -425,6 +492,67 @@ export function EnquiryQuiz({
       </div>
     </div>
   );
+}
+
+/** Simple line pictures for the tile options. Decorative: the label carries the meaning. */
+function Icon({ name }: { name: QuizIcon }) {
+  const common = {
+    width: 28,
+    height: 28,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.6,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  } as const;
+  switch (name) {
+    case "checkup":
+      return (
+        <svg {...common}>
+          <rect x="5" y="4" width="14" height="17" rx="2.5" />
+          <path d="M9 4h6v3H9z" />
+          <path d="M8.5 13.5l2.5 2.5 4.5-5" />
+        </svg>
+      );
+    case "gap":
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="7" width="5" height="10" rx="2" />
+          <rect x="16.5" y="7" width="5" height="10" rx="2" />
+          <rect x="9.5" y="7" width="5" height="10" rx="2" strokeDasharray="2.2 2.6" />
+        </svg>
+      );
+    case "straight":
+      return (
+        <svg {...common}>
+          <rect x="3" y="8" width="4" height="8" rx="1.5" />
+          <rect x="10" y="8" width="4" height="8" rx="1.5" />
+          <rect x="17" y="8" width="4" height="8" rx="1.5" />
+          <path d="M2 12h20" />
+        </svg>
+      );
+    case "sparkle":
+      return (
+        <svg {...common}>
+          <path d="M10 3.5l1.9 5.1 5.1 1.9-5.1 1.9L10 17.5l-1.9-5.1L3 10.5l5.1-1.9z" />
+          <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+        </svg>
+      );
+    case "chip":
+      return (
+        <svg {...common}>
+          <path d="M6 5h7l2 3.5L17.5 5H18a1 1 0 011 1v11a2 2 0 01-2 2H7a2 2 0 01-2-2V6a1 1 0 011-1z" />
+        </svg>
+      );
+    case "urgent":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.5V12l3 2" />
+        </svg>
+      );
+  }
 }
 
 function Field({

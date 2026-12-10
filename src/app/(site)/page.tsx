@@ -86,7 +86,8 @@ export default async function HomePage() {
       after: "of Lucan",
       sub: "For adults and children, from a team that includes a periodontist and an oral surgeon.",
       pill: "Open Monday to Friday, 9am to 5:30pm",
-      secondary: { href: cta.call.href, label: `Call ${site.phone}`, phone: true },
+      // The phone number is already in the header and the bar at the foot of a phone screen.
+      secondary: { href: "#finder", label: "Take the 1-minute quiz" },
       badge: { label: "On site", value: "CT imaging" },
     },
     {
@@ -172,6 +173,9 @@ export default async function HomePage() {
         </Container>
       </div>
 
+      {/* The quiz, straight under the hero: the first thing a visitor can DO on the page. */}
+      <TreatmentFinder />
+
       {/* What the place is like, before what it treats. */}
       <InsideThePractice />
 
@@ -198,9 +202,6 @@ export default async function HomePage() {
           </ul>
         </Container>
       </Section>
-
-      {/* The quiz: for the visitor who does not know which of those cards is theirs. */}
-      <TreatmentFinder />
 
       {/* Why choose LDIC (PRD s6). */}
       <Section>
