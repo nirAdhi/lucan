@@ -39,7 +39,6 @@ export const metadata: Metadata = buildMetadata({
 });
 
 const trustPoints = [
-  { label: "Implantology", detail: "A practice built around implant and periodontal care" },
   { label: "On site", detail: "Digital X-rays, OPG and CT imaging" },
   { label: "Mon–Fri", detail: "9am to 5:30pm, some Saturdays by appointment" },
   { label: "PRSI", detail: "Exams and scale & polish, subject to eligibility" },
