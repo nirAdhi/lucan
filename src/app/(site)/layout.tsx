@@ -32,8 +32,9 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
 
       <SiteHeader />
 
-      {/* Bottom padding clears the fixed mobile CTA bar. */}
-      <main id="main" className="flex-1 pb-24 lg:pb-0">
+      {/* The space that clears the fixed mobile CTA bar is on the footer, not here: on
+          <main> it showed as an empty band between the last section and the footer. */}
+      <main id="main" className="flex-1">
         {children}
       </main>
 
