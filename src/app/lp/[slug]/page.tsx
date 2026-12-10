@@ -22,6 +22,7 @@ import { HeroTicks, LandingRating, PriceCards, ProcessSteps } from "@/components
 import { EasyToReach } from "@/components/sections/EasyToReach";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { HeroBadge } from "@/components/sections/VideoHero";
+import { EverydayCare } from "@/components/sections/TreatmentExtras";
 
 /**
  * Paid-traffic landing page for one treatment: /lp/invisalign, /lp/teeth-whitening and so
@@ -237,6 +238,12 @@ export default async function TreatmentLandingPage({ params }: Params) {
             </div>
           </Container>
         </Section>
+
+        {/* General dentistry only: the grouped list of everyday care, with prices. No links
+            out - an ad page has one way forward, the form. */}
+        {treatment.slug === "general-dentistry" ? (
+          <EverydayCare ctaHref="#enquiry" links={false} tone="tint" />
+        ) : null}
 
         {/* Before and after: only once a consented case is published in /admin/case-studies. */}
         {caseStudies.length > 0 ? (
