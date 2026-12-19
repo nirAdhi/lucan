@@ -345,7 +345,7 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
 
       {/* Two controls in one pill: the photo and "Talk to us" toggle the menu, the number
           dials. The number used to be inside the toggle, so tapping it opened a menu. */}
-      <div className="relative flex w-fit items-center gap-3 rounded-full border border-ink-100 bg-white p-2 shadow-[var(--shadow-lift)] transition-transform hover:scale-[1.02] lg:pr-5">
+      <div className="relative flex w-fit items-center gap-3 rounded-full border border-brand-100 bg-white p-1.5 shadow-[var(--shadow-lift)] transition-transform hover:scale-[1.02] lg:pr-5">
       <button
         type="button"
         onClick={toggle}
@@ -361,7 +361,7 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
           </span>
         ) : null}
 
-        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white lg:h-12 lg:w-12">
+        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white lg:h-14 lg:w-14">
           {open ? (
             <svg viewBox="0 0 20 20" fill="none" className="relative h-5 w-5" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -376,13 +376,13 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
               <img
                 src={PHOTO}
                 alt=""
-                width={48}
-                height={48}
-                className="relative h-full w-full rounded-full object-cover object-top ring-2 ring-white"
+                width={56}
+                height={56}
+                className="relative h-full w-full rounded-full object-cover ring-2 ring-brand-200"
               />
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"
+                className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white"
               />
             </>
           )}
@@ -400,18 +400,33 @@ export function EnquiryBot({ whatsapp = "" }: { whatsapp?: string }) {
             onClick={toggle}
             tabIndex={-1}
             aria-hidden="true"
-            className="block text-[0.7rem] font-bold uppercase tracking-[0.12em] text-brand-700"
+            className="block text-base font-bold leading-tight text-brand-700"
           >
             Talk to us
           </button>
           <a
             href={cta.call.href}
             onClick={() => track("phone_click", { cta_location: "enquiry-bot-launcher" })}
-            className="block text-sm font-semibold text-ink-900 hover:underline"
+            className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-ink-900 hover:underline"
           >
+            <span
+              aria-hidden="true"
+              className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-brand-600 text-white"
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.6a1 1 0 01-.25 1z" />
+              </svg>
+            </span>
             {site.phone}
           </a>
         </div>
+
+        {/* The practice's own logo, as in the artwork the practice supplied. Decorative here:
+            the header already names the practice. Wide screens only - no room on a phone. */}
+        <span aria-hidden="true" className="hidden border-l border-ink-100 pl-3 xl:block">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small, fixed size */}
+          <img src="/brand/ldic-logo.png" alt="" width={57} height={36} loading="lazy" className="h-9 w-auto" />
+        </span>
       </div>
     </div>
   );
@@ -430,7 +445,7 @@ function Avatar({ small = false }: { small?: boolean }) {
       alt=""
       width={36}
       height={36}
-      className={`shrink-0 rounded-full bg-white object-cover object-top ${small ? "h-7 w-7" : "h-9 w-9"}`}
+      className={`shrink-0 rounded-full bg-white object-cover ${small ? "h-7 w-7" : "h-9 w-9"}`}
     />
   );
 }
